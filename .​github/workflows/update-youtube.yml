@@ -1,1 +1,42 @@
+name: YouTube Daten aktualisieren
 
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Abhängigkeit installieren
+        run: pip install requests
+
+      - name: YouTube Daten abrufen
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python fetch_youtube.py
+
+      - name: Änderungen in data.json committen & pushen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data.json; then
+            echo "Keine Änderungen gefunden."
+          else
+            git add data.json
+            git commit -m "chore: update YouTube playlists and videos"
+            git push
+          fi
