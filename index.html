@@ -1,1 +1,379 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Haluk Tatar — Mediathek</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #16a34a;
+      --border: rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 1.1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+    }
+    button { cursor: pointer; }
+    button.active { background: var(--accent); color: #06101c; border-color: transparent; font-weight: 600; }
+    .tabs { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    main { padding: 20px 16px 56px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .meta { color: var(--muted); font-size: 0.85rem; margin: 6px 0 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-link {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--accent);
+      color: #06101c;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+    .status { padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+    .hidden { display: none; }
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--accent-2); width: 0%; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-row">
+        <div class="brand" id="brandTitle">Haluk Tatar</div>
+        <div class="controls">
+          <input id="searchInput" type="search" placeholder="Ara..." />
+          <select id="langSelect" aria-label="Language">
+            <option value="tr">Türkçe</option>
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+            <option value="az">Azərbaycan</option>
+            <option value="ru">Русский</option>
+          </select>
+          <button id="themeBtn" type="button">Theme</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="playlists" type="button" id="tabPlaylists">Playlists</button>
+        <button class="tab" data-tab="videos" type="button" id="tabVideos">Videos</button>
+        <button class="tab" data-tab="saved" type="button" id="tabSaved">Saved</button>
+        <button class="tab" data-tab="about" type="button" id="tabAbout">About</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="statusBox" class="status">Loading data.json...</div>
+
+    <section id="statsSection" class="stats hidden"></section>
+
+    <section id="view-playlists" class="hidden">
+      <div id="playlistsGrid" class="grid"></div>
+    </section>
+
+    <section id="view-videos" class="hidden">
+      <div id="videosGrid" class="grid"></div>
+    </section>
+
+    <section id="view-saved" class="hidden">
+      <div id="savedGrid" class="grid"></div>
+    </section>
+
+    <section id="view-about" class="hidden">
+      <div class="card">
+        <h2 id="aboutHeading">About</h2>
+        <p id="aboutDesc"></p>
+        <div class="row" style="margin-top:12px">
+          <a class="btn-link" href="https://www.youtube.com/@haluktatar" target="_blank" rel="noopener">YouTube</a>
+          <a class="btn-link" href="https://x.com/haluktatar" target="_blank" rel="noopener">X</a>
+          <a class="btn-link" href="https://www.instagram.com/haluktatar/" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const I18N = {
+      tr: { playlists: "Oynatma Listeleri", videos: "Videolar", saved: "Listem", about: "Hakkında", subs: "Abone", totalVideos: "Video", views: "İzlenme", watched: "İzlenen", save: "Kaydet", savedBtn: "Kaydedildi", markWatched: "İzlendi", openYt: "YouTube'da Aç", search: "Playlist veya video ara...", noResults: "Sonuç bulunamadı." },
+      de: { playlists: "Playlists", videos: "Videos", saved: "Merkliste", about: "Über mich", subs: "Abos", totalVideos: "Videos", views: "Aufrufe", watched: "Gesehen", save: "Merken", savedBtn: "Gemerkt", markWatched: "Gesehen", openYt: "Auf YouTube öffnen", search: "Playlist oder Video suchen...", noResults: "Keine Treffer." },
+      en: { playlists: "Playlists", videos: "Videos", saved: "Saved", about: "About", subs: "Subscribers", totalVideos: "Videos", views: "Views", watched: "Watched", save: "Save", savedBtn: "Saved", markWatched: "Watched", openYt: "Open on YouTube", search: "Search playlists or videos...", noResults: "No results found." },
+      az: { playlists: "Siyahılar", videos: "Videolar", saved: "Saxlananlar", about: "Haqqında", subs: "Abunə", totalVideos: "Video", views: "Baxış", watched: "İzlənib", save: "Yadda saxla", savedBtn: "Saxlanıldı", markWatched: "İzlənib", openYt: "YouTube-da aç", search: "Axtar...", noResults: "Nəticə tapılmadı." },
+      ru: { playlists: "Плейлисты", videos: "Видео", saved: "Избранное", about: "О канале", subs: "Подписчики", totalVideos: "Видео", views: "Просмотры", watched: "Просмотрено", save: "Сохранить", savedBtn: "Сохранено", markWatched: "Смотрел", openYt: "Открыть в YouTube", search: "Поиск...", noResults: "Ничего не найдено." }
+    };
+
+    const state = {
+      lang: localStorage.getItem("ht_lang") || "tr",
+      theme: localStorage.getItem("ht_theme") || "dark",
+      tab: "playlists",
+      query: "",
+      selectedPlaylistId: null,
+      saved: JSON.parse(localStorage.getItem("ht_saved") || "[]"),
+      watched: JSON.parse(localStorage.getItem("ht_watched") || "[]"),
+      data: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      localStorage.setItem("ht_theme", state.theme);
+      $("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function t(key) {
+      return (I18N[state.lang] || I18N.tr)[key] || key;
+    }
+
+    function applyTexts() {
+      document.documentElement.lang = state.lang;
+      $("langSelect").value = state.lang;
+      $("searchInput").placeholder = t("search");
+      $("tabPlaylists").textContent = t("playlists");
+      $("tabVideos").textContent = t("videos");
+      $("tabSaved").textContent = `${t("saved")} (${state.saved.length})`;
+      $("tabAbout").textContent = t("about");
+      $("aboutHeading").textContent = t("about");
+    }
+
+    function allVideos() {
+      if (!state.data) return [];
+      const list = [];
+      for (const pl of state.data.playlists || []) {
+        for (const v of pl.videos || []) {
+          list.push({ ...v, playlistTitle: pl.title });
+        }
+      }
+      return list;
+    }
+
+    function renderStats() {
+      const ch = state.data.channel || {};
+      const vids = allVideos();
+      const pct = vids.length ? Math.round((state.watched.length / vids.length) * 100) : 0;
+      $("statsSection").innerHTML = `
+        <div class="card"><strong>${Number(ch.subscriberCount || 0).toLocaleString()}</strong><div class="meta">${t("subs")}</div></div>
+        <div class="card"><strong>${Number(ch.videoCount || 0).toLocaleString()}</strong><div class="meta">${t("totalVideos")}</div></div>
+        <div class="card"><strong>${Number(ch.viewCount || 0).toLocaleString()}</strong><div class="meta">${t("views")}</div></div>
+        <div class="card">
+          <strong>${state.watched.length} / ${vids.length} (${pct}%)</strong>
+          <div class="meta">${t("watched")}</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+      $("aboutDesc").textContent = ch.description || "";
+    }
+
+    function videoCard(v) {
+      const isSaved = state.saved.includes(v.id);
+      const isWatched = state.watched.includes(v.id);
+      const url = v.url || `https://www.youtube.com/watch?v=${v.id}`;
+      return `
+        <article class="card">
+          <img class="thumb" src="${v.thumbnail || ""}" alt="${escapeHtml(v.title || "")}" loading="lazy" />
+          <h3 style="margin:10px 0 4px;font-size:1rem">${escapeHtml(v.title || "")}</h3>
+          <div class="meta">${escapeHtml(v.playlistTitle || "")}</div>
+          <div class="row">
+            <a class="btn-link" href="${url}" target="_blank" rel="noopener">${t("openYt")}</a>
+            <button type="button" onclick="toggleSaved('${v.id}')">${isSaved ? t("savedBtn") : t("save")}</button>
+            <button type="button" class="${isWatched ? "active" : ""}" onclick="toggleWatched('${v.id}')">${t("markWatched")}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPlaylists() {
+      const q = state.query.toLowerCase();
+      const pls = (state.data.playlists || []).filter(p =>
+        !q || (p.title || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q)
+      );
+      if (!pls.length) {
+        $("playlistsGrid").innerHTML = `<div class="status">${t("noResults")}</div>`;
+        return;
+      }
+      $("playlistsGrid").innerHTML = pls.map(p => `
+        <article class="card">
+          <img class="thumb" src="${p.thumbnail || ""}" alt="${escapeHtml(p.title || "")}" loading="lazy" />
+          <h3 style="margin:10px 0 4px;font-size:1rem">${escapeHtml(p.title || "")}</h3>
+          <div class="meta">${p.itemCount || (p.videos || []).length} ${t("totalVideos")}</div>
+          <button type="button" onclick="openPlaylist('${p.id}')">${t("videos")}</button>
+        </article>
+      `).join("");
+    }
+
+    function renderVideos() {
+      const q = state.query.toLowerCase();
+      let vids = allVideos();
+      if (state.selectedPlaylistId) {
+        const pl = (state.data.playlists || []).find(p => p.id === state.selectedPlaylistId);
+        vids = (pl?.videos || []).map(v => ({ ...v, playlistTitle: pl.title }));
+      }
+      vids = vids.filter(v => !q || (v.title || "").toLowerCase().includes(q));
+      $("videosGrid").innerHTML = vids.length ? vids.map(videoCard).join("") : `<div class="status">${t("noResults")}</div>`;
+    }
+
+    function renderSaved() {
+      const vids = allVideos().filter(v => state.saved.includes(v.id));
+      $("savedGrid").innerHTML = vids.length ? vids.map(videoCard).join("") : `<div class="status">${t("noResults")}</div>`;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.tab);
+      });
+      ["playlists", "videos", "saved", "about"].forEach(name => {
+        $(`view-${name}`).classList.toggle("hidden", state.tab !== name);
+      });
+      if (!state.data) return;
+      renderStats();
+      if (state.tab === "playlists") renderPlaylists();
+      if (state.tab === "videos") renderVideos();
+      if (state.tab === "saved") renderSaved();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    window.openPlaylist = (id) => {
+      state.selectedPlaylistId = id;
+      state.tab = "videos";
+      renderTabs();
+    };
+
+    window.toggleSaved = (id) => {
+      state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id];
+      localStorage.setItem("ht_saved", JSON.stringify(state.saved));
+      applyTexts();
+      renderTabs();
+    };
+
+    window.toggleWatched = (id) => {
+      state.watched = state.watched.includes(id) ? state.watched.filter(x => x !== id) : [...state.watched, id];
+      localStorage.setItem("ht_watched", JSON.stringify(state.watched));
+      renderTabs();
+    };
+
+    $("langSelect").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      localStorage.setItem("ht_lang", state.lang);
+      applyTexts();
+      renderTabs();
+    });
+
+    $("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value.trim();
+      renderTabs();
+    });
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.tab === "videos") state.selectedPlaylistId = null;
+        state.tab = btn.dataset.tab;
+        renderTabs();
+      });
+    });
+
+    applyTheme();
+    applyTexts();
+
+    fetch("./data.json", { cache: "no-store" })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(json => {
+        state.data = json;
+        $("brandTitle").textContent = json.channel?.title || "Haluk Tatar";
+        $("statusBox").classList.add("hidden");
+        $("statsSection").classList.remove("hidden");
+        renderTabs();
+      })
+      .catch(err => {
+        $("statusBox").textContent = `data.json konnte nicht geladen werden: ${err.message}`;
+      });
+  </script>
+</body>
+</html>
 
