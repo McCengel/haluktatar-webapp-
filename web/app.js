@@ -173,9 +173,9 @@ function renderAll() {
   if (buildEl) {
     if (BUILD_INFO) {
       const shaPart = BUILD_INFO.sha ? ` (${BUILD_INFO.sha})` : "";
-      buildEl.textContent = `v${BUILD_INFO.version || "0.3"} · #${BUILD_INFO.buildNumber || "-"}${shaPart}`;
+      buildEl.textContent = `v${BUILD_INFO.version || "0.4"} · #${BUILD_INFO.buildNumber || "-"}${shaPart}`;
     } else {
-      buildEl.textContent = "v0.3-dev";
+      buildEl.textContent = "v0.4-dev";
     }
   }
 
