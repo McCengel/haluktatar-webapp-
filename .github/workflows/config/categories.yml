@@ -1,0 +1,92 @@
+version: 1
+
+defaults:
+  unknown_category: "unclassified"
+  fallback_video_title: "Titel ausstehend"
+  dedupe_mode: "flag" # flag | hide | merge
+
+categories:
+  - id: "muhendislik"
+    label: "Mühendislik & Teknik"
+    group: "EG"
+    icon: "cog"
+    color: "#0F9D8A"
+    order: 1
+    tags:
+      - "EG: Software, CAD, IT & Programmierung"
+      - "EG: CAD"
+
+  - id: "kisisel-gelisim"
+    label: "Kişisel Gelişim & Kariyer"
+    group: "KG"
+    icon: "star"
+    color: "#E69524"
+    order: 2
+    tags:
+      - "KG"
+      - "EG: Kommunikation & Lernen"
+
+  - id: "tarih-felsefe"
+    label: "Tarih & Felsefe"
+    group: "YTT"
+    icon: "landmark"
+    color: "#7C3F6B"
+    order: 3
+    tags:
+      - "YTT"
+
+  - id: "dil-ogrenimi"
+    label: "Dil Öğrenimi"
+    group: "EG"
+    icon: "globe"
+    color: "#3B82F6"
+    order: 4
+    tags:
+      - "EG: Sprachen"
+
+  - id: "bilim-egitim"
+    label: "Bilim & Teknoloji / Eğitim"
+    group: "EG"
+    icon: "atom"
+    color: "#06B6D4"
+    order: 5
+    tags:
+      - "EG: Musik"
+      - "EG: Schach"
+
+  - id: "finans"
+    label: "Girişimcilik & Finans"
+    group: "FIN"
+    icon: "trending-up"
+    color: "#CA8A04"
+    order: 6
+    tags:
+      - "FINANZEN"
+
+  - id: "sonstige"
+    label: "Genel Kültür & Diğer"
+    group: "SONSTIGE"
+    icon: "layers"
+    color: "#64748B"
+    order: 7
+    tags:
+      - "SONSTIGE"
+
+  - id: "unclassified"
+    label: "Sınıflandırılmamış (Yeni)"
+    group: "REVIEW"
+    icon: "alert-circle"
+    color: "#EF4444"
+    order: 99
+    tags: []
+
+# Gezielte Korrekturen für bekannte Fehlklassifizierungen (z. B. aus V. Sonstige)
+playlist_overrides:
+  PL_BEISPIEL_ENGLISCH: "dil-ogrenimi"
+  PL_BEISPIEL_CSHARP: "muhendislik"
+
+# Doppelte oder stark überlappende Playlists auf eine Leit-Playlist bündeln
+duplicates:
+  - canonical_playlist_id: "PL_BEDEN_DILI_MAIN"
+    duplicate_playlist_ids:
+      - "PL_BEDEN_DILI_DUP_1"
