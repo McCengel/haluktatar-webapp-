@@ -1,14 +1,13 @@
 name: Build and Deploy WebApp
 
 on:
-  workflow_run:
-    workflows: ["Daily YouTube Fetch"]
-    types: [completed]
   push:
+    branches: ["main"]
     paths:
       - "config/**"
       - "web/**"
       - "scripts/build_site_data.py"
+      - ".github/workflows/build-and-deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -22,23 +21,28 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - name: Build site_data.json and validate
         run: |
           python scripts/build_site_data.py
-          python -c "import json; d=json.load(open('data/site_data.json')); assert d['playlists'] and d['categories']"
+          python -c "import json; d=json.load(open('data/site_data.json', encoding='utf-8')); assert d.get('playlists') and d.get('categories')"
+
       - name: Stage site artifact
         run: |
           mkdir -p _site/data
           cp -r web/* _site/
           cp data/site_data.json _site/data/site_data.json
+          if [ -f CNAME ]; then cp CNAME _site/CNAME; fi
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
       - uses: actions/deploy-pages@v4
