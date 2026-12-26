@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Haluk Tatar – İçerik & Öğrenme Platformu</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="profile-box">
+        <h3 id="sb-name" style="margin:0 0 6px">Haluk Tatar</h3>
+        <span class="pill" id="sb-tagline">Eğitimci, Yazar & Mühendis</span>
+      </div>
+      <button class="nav-btn active" onclick="activeCategory='all';renderPlaylists()">Anasayfa</button>
+      <button class="nav-btn" onclick="document.getElementById('playlists-section').scrollIntoView({behavior:'smooth'})">Oynatma Listeleri</button>
+      <button class="nav-btn" onclick="document.getElementById('roadmaps-section').scrollIntoView({behavior:'smooth'})">Öğrenme Yol Haritaları</button>
+      <button class="nav-btn" id="random-btn">Rastgele Video</button>
+      <button class="nav-btn" onclick="document.getElementById('about-section').scrollIntoView({behavior:'smooth'})">Hakkımda & İletişim</button>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <strong>Haluk Tatar – İçerik & Öğrenme Platformu</strong>
+        <div style="display:flex;gap:8px;flex:1;justify-content:flex-end;max-width:560px">
+          <input id="search-input" class="search-input" placeholder="Videolarda veya oynatma listelerinde ara..." />
+          <button id="theme-toggle" class="nav-btn" style="width:auto">Tema</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="hero-grid">
+          <div class="card hero-card">
+            <div>
+              <span class="badge" id="hero-badge">Popüler</span>
+              <h2 id="hero-title" style="margin:0 0 8px">Yükleniyor...</h2>
+              <p id="hero-desc" style="color:var(--muted);margin:0 0 14px"></p>
+              <button class="btn-primary" id="hero-play">Hemen İzle</button>
+            </div>
+            <img id="hero-thumb" class="hero-thumb" alt="" />
+          </div>
+
+          <div class="card" id="about-section">
+            <h3 id="about-name" style="margin:0 0 4px">Haluk Tatar</h3>
+            <div class="pill" id="about-tagline"></div>
+            <p id="about-bio" style="color:var(--muted);font-size:14px"></p>
+            <div class="stats-row">
+              <div class="stat-box"><strong id="stat-subs">-</strong><br><small>Abone</small></div>
+              <div class="stat-box"><strong id="stat-videos">-</strong><br><small>Video</small></div>
+              <div class="stat-box"><strong id="stat-views">-</strong><br><small>İzlenme</small></div>
+            </div>
+            <div id="socials-list"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 style="margin:0 0 12px">Kategori & Oynatma Listeleri</h3>
+          <div class="cat-grid" id="cat-grid"></div>
+        </section>
+
+        <section class="card" id="roadmaps-section">
+          <h3 style="margin:0 0 12px">Öne Çıkan Öğrenme Yolculukları</h3>
+          <div class="roadmap-grid" id="roadmap-grid"></div>
+        </section>
+
+        <section class="card" id="playlists-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0">Oynatma Listeleri</h3>
+            <button class="nav-btn" style="width:auto" onclick="activeCategory='all';renderPlaylists()">Tümü</button>
+          </div>
+          <div class="pl-grid" id="pl-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="activeCategory='all';renderPlaylists()">Anasayfa</button>
+    <button class="nav-btn" onclick="document.getElementById('playlists-section').scrollIntoView({behavior:'smooth'})">Listeler</button>
+    <button class="nav-btn" onclick="document.getElementById('roadmaps-section').scrollIntoView({behavior:'smooth'})">Yol</button>
+    <button class="nav-btn" onclick="document.getElementById('about-section').scrollIntoView({behavior:'smooth'})">Hakkımda</button>
+  </nav>
+
+  <div class="modal" id="player-modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong id="modal-title">Video</strong>
+        <button class="nav-btn" style="width:auto" id="modal-close">✕</button>
+      </div>
+      <iframe id="modal-frame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
