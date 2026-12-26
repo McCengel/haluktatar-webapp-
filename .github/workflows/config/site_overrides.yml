@@ -1,0 +1,60 @@
+channel:
+  displayName: "Haluk Tatar"
+  tagline: "Eğitimci, Yazar & Mühendis"
+  bio: "Bilgi paylaştıkça çoğalır. Mühendislik, kişisel gelişim, tarih ve bilim üzerine 4000+ video."
+  contactEmail: "iletisim@haluktatar.com"
+  questionFormUrl: "https://haluktatar.app/soru-sor"
+  socials:
+    - id: "youtube"
+      label: "YouTube Kanalı"
+      handle: "Katıl & Abone Ol"
+      url: "https://www.youtube.com/@haluktatar"
+      color: "#FF0000"
+    - id: "instagram"
+      label: "Instagram"
+      handle: "@haluktatar"
+      url: "https://instagram.com/haluktatar"
+      color: "#C13584"
+    - id: "x"
+      label: "X / Twitter"
+      handle: "@haluktatar"
+      url: "https://x.com/haluktatar"
+      color: "#1F2937"
+    - id: "linkedin"
+      label: "LinkedIn"
+      handle: "Haluk Tatar"
+      url: "https://linkedin.com/in/haluktatar"
+      color: "#0A66C2"
+    - id: "discord"
+      label: "Discord Topluluğu"
+      handle: "Öğrenme Topluluğu"
+      url: "https://discord.gg/..."
+      color: "#5865F2"
+    - id: "spotify"
+      label: "Spotify / Podcast"
+      handle: "Sesli Sohbetler & Kitaplar"
+      url: "https://open.spotify.com/..."
+      color: "#1DB954"
+
+hero:
+  # Optional: Feste videoId. Wenn leer, nimmt das Skript das neueste Video.
+  pinnedVideoId: ""
+  badge: "Popüler"
+
+# Lernpfade ("Öğrenme Yolculukları" in deinen Mockups)
+roadmaps:
+  - id: "muhendislik-kariyeri"
+    title: "Sıfırdan Mühendislik Kariyeri"
+    badge: "Popüler"
+    icon: "settings"
+    playlistIds: ["PL_ID_1", "PL_ID_2"]
+  - id: "etkili-iletisim"
+    title: "Kişisel Gelişim ve Etkili İletişim"
+    badge: "Yeni"
+    icon: "users"
+    playlistIds: ["PL_ID_3"]
+  - id: "tarih-medeniyet"
+    title: "Tarih ve Medeniyet Keşfi"
+    badge: "Seri"
+    icon: "landmark"
+    playlistIds: ["PL_ID_4"]
