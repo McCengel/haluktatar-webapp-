@@ -281,6 +281,42 @@ function renderStreams() {
   });
 }
 
+function openPlaylistModal(pl) {
+  const modal = document.getElementById("playlist-modal");
+  const titleEl = document.getElementById("playlist-modal-title");
+  const listEl = document.getElementById("playlist-video-list");
+  if (!modal || !titleEl || !listEl) return;
+
+  const plTitle = getLocalizedTitle(pl.title || "Playlist");
+  titleEl.textContent = `${plTitle} (${(pl.videos || []).length})`;
+  listEl.innerHTML = "";
+
+  const videos = pl.videos || [];
+  if (!videos.length) {
+    listEl.innerHTML = `<p style="color:var(--muted);margin:0">-</p>`;
+  } else {
+    videos.forEach((v, idx) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "nav-btn";
+      row.style.justifyContent = "space-between";
+      const vidTitle = getLocalizedTitle(v.title || `Video ${idx + 1}`);
+      row.innerHTML = `<span><strong>${idx + 1}.</strong> ${vidTitle}</span><span style="opacity:.7">▶</span>`;
+      row.onclick = () => {
+        closePlaylistModal();
+        openPlayer(v.embedUrl, vidTitle);
+      };
+      listEl.appendChild(row);
+    });
+  }
+
+  modal.classList.add("open");
+}
+
+function closePlaylistModal() {
+  document.getElementById("playlist-modal")?.classList.remove("open");
+}
+
 function renderPlaylists() {
   const q = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
   const grid = document.getElementById("pl-grid");
@@ -305,15 +341,22 @@ function renderPlaylists() {
     const first = pl.videos?.[0];
     const title = getLocalizedTitle(pl.title || "");
     const thumb = safeThumb(pl.thumbnail);
+    const hasVideos = (pl.videos || []).length > 0;
     div.innerHTML = `
       ${thumb ? `<img src="${thumb}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ""}
       <strong>${title}</strong>
       <p style="color:var(--muted);margin:6px 0 10px">${pl.videoCount || 0} ${t("videos", "Video")}</p>
-      <button class="btn-primary" ${first ? "" : "disabled"}>${t("watch", "İzle")}</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-primary" data-action="first" ${first ? "" : "disabled"}>${t("watch", "İzle")}</button>
+        <button class="nav-btn" style="width:auto" data-action="list" ${hasVideos ? "" : "disabled"}>Liste (${(pl.videos || []).length})</button>
+      </div>
     `;
     if (first) {
       const vidTitle = getLocalizedTitle(first.title || title);
-      div.querySelector("button").onclick = () => openPlayer(first.embedUrl, vidTitle);
+      div.querySelector('[data-action="first"]').onclick = () => openPlayer(first.embedUrl, vidTitle);
+    }
+    if (hasVideos) {
+      div.querySelector('[data-action="list"]').onclick = () => openPlaylistModal(pl);
     }
     grid.appendChild(div);
   });
@@ -345,6 +388,11 @@ document.getElementById("random-btn")?.addEventListener("click", () => {
   if (!vids.length) return;
   const pick = vids[Math.floor(Math.random() * vids.length)];
   openPlayer(pick.embedUrl, getLocalizedTitle(pick.title));
+});
+
+document.getElementById("playlist-modal-close")?.addEventListener("click", closePlaylistModal);
+document.getElementById("playlist-modal")?.addEventListener("click", (e) => {
+  if (e.target.id === "playlist-modal") closePlaylistModal();
 });
 
 document.getElementById("modal-close")?.addEventListener("click", closePlayer);
