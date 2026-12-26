@@ -90,8 +90,11 @@ body {
   .content { padding-bottom: 84px; }
 }
 .section-view { scroll-margin-top: 84px; }
-.section-view.is-hidden { display: none; }
+.hero-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; align-items: start; }
 .build-box {
   margin-top: 12px; padding: 12px; border-radius: 12px;
   background: var(--panel-2); border: 1px solid var(--border); font-size: 13px;
+}
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
 }
