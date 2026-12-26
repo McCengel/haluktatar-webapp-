@@ -15,6 +15,9 @@
   "videos": "Video",
   "views": "İzlenme",
   "categoriesTitle": "Kategori & Oynatma Listeleri",
-  "roadmapsTitle": "Öne Çıkan Öğrenme Yolculukları",
-  "streamsTitle": "Yayınlar / Streams"
+  "roadmapsTitle": "Öğrenme Yol Haritaları",
+  "streamsTitle": "Yayınlar / Streams",
+  "noStreamsNotice": "Şu anda kayıtlı veya yüklenmiş canlı yayın bulunmuyor.",
+  "buildLabel": "Sürüm / Build",
+  "wipNotice": "Not: Bu uygulama sürekli geliştirilmektedir. Hata durumları veya yenilikler mümkündür."
 }
