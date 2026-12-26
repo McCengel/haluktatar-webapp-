@@ -5,8 +5,9 @@ on:
     branches: ["main"]
     paths:
       - "data.json"
+      - "data/streams.json"
       - "config/**"
-      - "scripts/build_site_data.py"
+      - "scripts/**"
       - "web/**"
       - ".github/workflows/build-and-deploy.yml"
   workflow_dispatch:
@@ -25,25 +26,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Build site_data.json and validate
+      - name: Apply inbox overrides, build data, report and cache titles
         run: |
+          python scripts/apply_overrides.py
           python scripts/build_site_data.py
+          python scripts/report_unclassified.py
+          python scripts/build_titles_cache.py
           python -c "import json; d=json.load(open('data/site_data.json', encoding='utf-8')); assert d.get('playlists') and d.get('categories')"
-
       - name: Stage site artifact
         run: |
-          mkdir -p _site/data
+          mkdir -p _site/data _site/locales
           cp -r web/* _site/
           cp data/site_data.json _site/data/site_data.json
+          if [ -f data/streams.json ]; then cp data/streams.json _site/data/streams.json; fi
+          if [ -f data/translations_cache.json ]; then cp data/translations_cache.json _site/data/translations_cache.json; fi
           if [ -f CNAME ]; then cp CNAME _site/CNAME; fi
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-
       - uses: actions/deploy-pages@v4
