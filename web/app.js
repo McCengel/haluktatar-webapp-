@@ -4,13 +4,19 @@ let BUILD_INFO = null;
 let TRANSLATIONS_CACHE = {};
 let I18N = {};
 let activeCategory = "all";
-let activeView = "home";
 
 const SUPPORTED_LANGS = ["tr", "az", "de", "en", "ru"];
 let currentLang = localStorage.getItem("lang") || "tr";
 
 function t(key, fallback = "") {
   return I18N[key] || fallback;
+}
+
+function getCategoryLabel(cat) {
+  if (!cat) return "";
+  const map = I18N.categoryLabels || {};
+  if (cat.id && map[cat.id]) return map[cat.id];
+  return getLocalizedTitle(cat.label || cat.id || "");
 }
 
 function getLocalizedTitle(originalTitle) {
@@ -20,18 +26,21 @@ function getLocalizedTitle(originalTitle) {
   return originalTitle;
 }
 
-function setView(viewName) {
-  activeView = viewName || "home";
-  document.querySelectorAll(".section-view").forEach((sec) => {
-    const allowed = (sec.getAttribute("data-views") || "").split(",");
-    sec.classList.toggle("is-hidden", !allowed.includes(activeView));
-  });
+function safeThumb(url) {
+  if (!url || url.includes("no_thumbnail")) return "";
+  return url;
+}
 
-  document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
-    btn.classList.toggle("active", btn.getAttribute("data-view") === activeView);
+function navigateTo(target) {
+  document.querySelectorAll(".sidebar .nav-btn[data-target]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-target") === target);
   });
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!target || target === "top") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  const el = document.getElementById(target);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function loadLocale(lang) {
@@ -55,9 +64,7 @@ async function loadLocale(lang) {
   });
 
   const searchInput = document.getElementById("search-input");
-  if (searchInput && I18N.searchPlaceholder) {
-    searchInput.placeholder = I18N.searchPlaceholder;
-  }
+  if (searchInput && I18N.searchPlaceholder) searchInput.placeholder = I18N.searchPlaceholder;
 
   const select = document.getElementById("lang-select");
   if (select) select.value = safeLang;
@@ -79,8 +86,11 @@ async function boot() {
   const select = document.getElementById("lang-select");
   if (select) select.addEventListener("change", (e) => loadLocale(e.target.value));
 
-  document.querySelectorAll("[data-view]").forEach((btn) => {
-    btn.addEventListener("click", () => setView(btn.getAttribute("data-view")));
+  document.querySelectorAll("[data-target]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      navigateTo(btn.getAttribute("data-target"));
+    });
   });
 
   try {
@@ -102,7 +112,6 @@ async function boot() {
   BUILD_INFO = buildInfo || null;
 
   await loadLocale(currentLang);
-  setView("home");
 }
 
 function renderAll() {
@@ -121,7 +130,15 @@ function renderAll() {
   document.getElementById("hero-badge").textContent = hero.badge || "Popüler";
   document.getElementById("hero-title").textContent = heroTitle;
   document.getElementById("hero-desc").textContent = getLocalizedTitle(hero.description || "");
-  document.getElementById("hero-thumb").src = hero.thumbnail || "";
+  const heroThumb = document.getElementById("hero-thumb");
+  const thumbSrc = safeThumb(hero.thumbnail);
+  if (thumbSrc) {
+    heroThumb.src = thumbSrc;
+    heroThumb.style.display = "";
+  } else {
+    heroThumb.removeAttribute("src");
+    heroThumb.style.display = "none";
+  }
   document.getElementById("hero-play").onclick = () => openPlayer(hero.embedUrl, heroTitle);
 
   const buildEl = document.getElementById("build-info-text");
@@ -148,12 +165,12 @@ function renderCategories() {
     const btn = document.createElement("button");
     btn.className = "cat-tile";
     btn.style.background = cat.color || "#334155";
-    const label = getLocalizedTitle(cat.label);
+    const label = getCategoryLabel(cat);
     btn.innerHTML = `<div>${label}</div><small style="opacity:.85">${cat.playlistCount || 0} ${t("navPlaylists", "Liste")}</small>`;
     btn.onclick = () => {
       activeCategory = cat.id;
       renderPlaylists();
-      setView("playlists");
+      navigateTo("playlists-section");
     };
     catGrid.appendChild(btn);
   });
@@ -211,8 +228,9 @@ function renderStreams() {
     div.className = "card";
     const title = getLocalizedTitle(s.title || "Stream");
     const embedUrl = s.embedUrl || (s.videoId ? `https://www.youtube-nocookie.com/embed/${s.videoId}` : "");
+    const thumb = safeThumb(s.thumbnail);
     div.innerHTML = `
-      <img src="${s.thumbnail || ""}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">
+      ${thumb ? `<img src="${thumb}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ""}
       <span class="badge">${s.eventType || "stream"}</span>
       <div><strong>${title}</strong></div>
       <button class="btn-primary" style="margin-top:10px">${t("watch", "İzle")}</button>
@@ -245,8 +263,9 @@ function renderPlaylists() {
     div.className = "card";
     const first = pl.videos?.[0];
     const title = getLocalizedTitle(pl.title || "");
+    const thumb = safeThumb(pl.thumbnail);
     div.innerHTML = `
-      <img src="${pl.thumbnail || ""}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">
+      ${thumb ? `<img src="${thumb}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ""}
       <strong>${title}</strong>
       <p style="color:var(--muted);margin:6px 0 10px">${pl.videoCount || 0} ${t("videos", "Video")}</p>
       <button class="btn-primary" ${first ? "" : "disabled"}>${t("watch", "İzle")}</button>
