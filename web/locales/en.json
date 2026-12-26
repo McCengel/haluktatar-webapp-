@@ -19,5 +19,14 @@
   "streamsTitle": "Streams",
   "noStreamsNotice": "No streams have been captured or loaded yet.",
   "buildLabel": "Version / Build",
-  "wipNotice": "Note: This app is continuously being developed. Bugs or new features may occur."
+  "wipNotice": "Note: This app is continuously being developed. Bugs or new features may occur.",
+  "categoryLabels": {
+    "muhendislik": "Engineering & Tech",
+    "kisisel-gelisim": "Personal Growth & Career",
+    "tarih-felsefe": "History & Philosophy",
+    "dil-ogrenimi": "Language Learning",
+    "finans": "Business & Finance",
+    "genel-kultur": "Culture & Arts",
+    "unclassified": "Unclassified"
+  }
 }
