@@ -1,10 +1,83 @@
 let DATA = null;
+let STREAMS_DATA = null;
+let TRANSLATIONS_CACHE = {};
+let I18N = {};
 let activeCategory = "all";
 
-async function loadData() {
-  const res = await fetch("./data/site_data.json", { cache: "no-store" });
-  DATA = await res.json();
-  renderAll();
+const SUPPORTED_LANGS = ["tr", "az", "de", "en", "ru"];
+let currentLang = localStorage.getItem("lang") || "tr";
+
+function t(key, fallback = "") {
+  return I18N[key] || fallback;
+}
+
+function getLocalizedTitle(originalTitle) {
+  if (!originalTitle) return "";
+  const entry = TRANSLATIONS_CACHE[originalTitle];
+  if (entry && entry[currentLang]) return entry[currentLang];
+  return originalTitle;
+}
+
+async function loadLocale(lang) {
+  const safeLang = SUPPORTED_LANGS.includes(lang) ? lang : "tr";
+  currentLang = safeLang;
+  localStorage.setItem("lang", safeLang);
+
+  try {
+    const res = await fetch(`./locales/${safeLang}.json`, { cache: "no-store" });
+    if (res.ok) {
+      I18N = await res.json();
+    }
+  } catch (_) {
+    I18N = {};
+  }
+
+  document.documentElement.lang = safeLang;
+  if (I18N.appTitle) document.title = I18N.appTitle;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (I18N[key]) el.textContent = I18N[key];
+  });
+
+  const searchInput = document.getElementById("search-input");
+  if (searchInput && I18N.searchPlaceholder) {
+    searchInput.placeholder = I18N.searchPlaceholder;
+  }
+
+  const select = document.getElementById("lang-select");
+  if (select) select.value = safeLang;
+
+  if (DATA) renderAll();
+}
+
+async function loadJsonSafe(url) {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+async function boot() {
+  const select = document.getElementById("lang-select");
+  if (select) {
+    select.addEventListener("change", (e) => loadLocale(e.target.value));
+  }
+
+  const [siteData, streamsData, cacheData] = await Promise.all([
+    loadJsonSafe("./data/site_data.json"),
+    loadJsonSafe("./data/streams.json"),
+    loadJsonSafe("./data/translations_cache.json"),
+  ]);
+
+  DATA = siteData || { channel: {}, hero: {}, categories: [], roadmaps: [], playlists: [] };
+  STREAMS_DATA = streamsData || { streams: [] };
+  TRANSLATIONS_CACHE = cacheData || {};
+
+  await loadLocale(currentLang);
 }
 
 function renderAll() {
@@ -19,19 +92,29 @@ function renderAll() {
   document.getElementById("stat-views").textContent = ch.stats?.views || "-";
 
   const hero = DATA.hero || {};
+  const heroTitle = getLocalizedTitle(hero.title || "Öne Çıkan Video");
   document.getElementById("hero-badge").textContent = hero.badge || "Popüler";
-  document.getElementById("hero-title").textContent = hero.title || "";
-  document.getElementById("hero-desc").textContent = hero.description || "";
+  document.getElementById("hero-title").textContent = heroTitle;
+  document.getElementById("hero-desc").textContent = getLocalizedTitle(hero.description || "");
   document.getElementById("hero-thumb").src = hero.thumbnail || "";
-  document.getElementById("hero-play").onclick = () => openPlayer(hero.embedUrl, hero.title);
+  document.getElementById("hero-play").onclick = () => openPlayer(hero.embedUrl, heroTitle);
 
+  renderCategories();
+  renderRoadmaps();
+  renderSocials(ch.socials || []);
+  renderStreams();
+  renderPlaylists();
+}
+
+function renderCategories() {
   const catGrid = document.getElementById("cat-grid");
   catGrid.innerHTML = "";
   (DATA.categories || []).forEach((cat) => {
     const btn = document.createElement("button");
     btn.className = "cat-tile";
     btn.style.background = cat.color || "#334155";
-    btn.innerHTML = `<div>${cat.label}</div><small style="opacity:.85">${cat.playlistCount} Liste</small>`;
+    const label = getLocalizedTitle(cat.label);
+    btn.innerHTML = `<div>${label}</div><small style="opacity:.85">${cat.playlistCount || 0} ${t("navPlaylists", "Liste")}</small>`;
     btn.onclick = () => {
       activeCategory = cat.id;
       renderPlaylists();
@@ -39,19 +122,27 @@ function renderAll() {
     };
     catGrid.appendChild(btn);
   });
+}
 
+function renderRoadmaps() {
   const rmGrid = document.getElementById("roadmap-grid");
   rmGrid.innerHTML = "";
   (DATA.roadmaps || []).forEach((rm) => {
     const div = document.createElement("div");
     div.className = "card";
-    div.innerHTML = `<span class="badge">${rm.badge || "Seri"}</span><h4>${rm.title}</h4><p style="color:var(--muted)">${rm.videoCount} Video · Yol Haritası</p>`;
+    div.innerHTML = `
+      <span class="badge">${rm.badge || "Seri"}</span>
+      <h4>${getLocalizedTitle(rm.title)}</h4>
+      <p style="color:var(--muted)">${rm.videoCount || 0} ${t("videos", "Video")}</p>
+    `;
     rmGrid.appendChild(div);
   });
+}
 
+function renderSocials(list) {
   const socials = document.getElementById("socials-list");
   socials.innerHTML = "";
-  (ch.socials || []).forEach((s) => {
+  list.forEach((s) => {
     const a = document.createElement("a");
     a.className = "social-link";
     a.href = s.url;
@@ -61,60 +152,56 @@ function renderAll() {
     a.innerHTML = `<span>${s.label}<br><small style="opacity:.85">${s.handle || ""}</small></span><span>›</span>`;
     socials.appendChild(a);
   });
-
-  renderPlaylists();
 }
 
-function renderPlaylists() {
-  const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
-  const grid = document.getElementById("pl-grid");
-  grid.innerHTML = "";
-  const list = (DATA.playlists || []).filter((pl) => {
-    const catOk = activeCategory === "all" || pl.categoryId === activeCategory;
-    const textOk = !q || pl.title.toLowerCase().includes(q) || pl.videos.some((v) => v.title.toLowerCase().includes(q));
-    return catOk && textOk;
+function renderStreams() {
+  const section = document.getElementById("streams-section");
+  const grid = document.getElementById("streams-grid");
+  if (!section || !grid) return;
+
+  const q = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
+  const streams = (STREAMS_DATA?.streams || []).filter((s) => {
+    if (!q) return true;
+    const orig = (s.title || "").toLowerCase();
+    const loc = getLocalizedTitle(s.title || "").toLowerCase();
+    return orig.includes(q) || loc.includes(q);
   });
 
-  list.slice(0, 60).forEach((pl) => {
+  grid.innerHTML = "";
+  if (!streams.length) {
+    grid.innerHTML = `<p style="color:var(--muted);margin:0">-</p>`;
+    return;
+  }
+
+  streams.slice(0, 30).forEach((s) => {
     const div = document.createElement("div");
     div.className = "card";
-    const first = pl.videos?.[0];
+    const title = getLocalizedTitle(s.title || "Stream");
+    const embedUrl = s.embedUrl || (s.videoId ? `https://www.youtube-nocookie.com/embed/${s.videoId}` : "");
     div.innerHTML = `
-      <img src="${pl.thumbnail || ""}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">
-      <strong>${pl.title}</strong>
-      <p style="color:var(--muted);margin:6px 0 10px">${pl.videoCount} Video</p>
-      <button class="btn-primary" ${first ? "" : "disabled"}>İzle</button>
+      <img src="${s.thumbnail || ""}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">
+      <span class="badge">${s.eventType || "stream"}</span>
+      <div><strong>${title}</strong></div>
+      <button class="btn-primary" style="margin-top:10px">${t("watch", "İzle")}</button>
     `;
-    if (first) {
-      div.querySelector("button").onclick = () => openPlayer(first.embedUrl, first.title);
-    }
+    div.querySelector("button").onclick = () => openPlayer(embedUrl, title);
     grid.appendChild(div);
   });
 }
 
-function openPlayer(embedUrl, title) {
-  if (!embedUrl) return;
-  document.getElementById("modal-title").textContent = title || "Video";
-  document.getElementById("modal-frame").src = embedUrl;
-  document.getElementById("player-modal").classList.add("open");
-}
+function renderPlaylists() {
+  const q = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
+  const grid = document.getElementById("pl-grid");
+  grid.innerHTML = "";
 
-function closePlayer() {
-  document.getElementById("player-modal").classList.remove("open");
-  document.getElementById("modal-frame").src = "";
-}
-
-document.getElementById("search-input").addEventListener("input", renderPlaylists);
-document.getElementById("theme-toggle").addEventListener("click", () => document.body.classList.toggle("light"));
-document.getElementById("random-btn").addEventListener("click", () => {
-  const vids = (DATA?.playlists || []).flatMap((p) => p.videos || []);
-  if (!vids.length) return;
-  const pick = vids[Math.floor(Math.random() * vids.length)];
-  openPlayer(pick.embedUrl, pick.title);
-});
-document.getElementById("modal-close").addEventListener("click", closePlayer);
-document.getElementById("player-modal").addEventListener("click", (e) => {
-  if (e.target.id === "player-modal") closePlayer();
-});
-
-loadData();
+  const list = (DATA.playlists || []).filter((pl) => {
+    const catOk = activeCategory === "all" || pl.categoryId === activeCategory;
+    const plTitle = (pl.title || "").toLowerCase();
+    const plLoc = getLocalizedTitle(pl.title || "").toLowerCase();
+    const vidMatch = (pl.videos || []).some((v) => {
+      const vt = (v.title || "").toLowerCase();
+      const vl = getLocalizedTitle(v.title || "").toLowerCase();
+      return vt.includes(q) || vl.includes(q);
+    });
+    const textOk = !q || plTitle.includes(q) || plLoc.includes(q) || vidMatch;
+    return catOk && textOk;
