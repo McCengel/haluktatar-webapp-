@@ -1,8 +1,10 @@
 let DATA = null;
 let STREAMS_DATA = null;
+let BUILD_INFO = null;
 let TRANSLATIONS_CACHE = {};
 let I18N = {};
 let activeCategory = "all";
+let activeView = "home";
 
 const SUPPORTED_LANGS = ["tr", "az", "de", "en", "ru"];
 let currentLang = localStorage.getItem("lang") || "tr";
@@ -18,6 +20,20 @@ function getLocalizedTitle(originalTitle) {
   return originalTitle;
 }
 
+function setView(viewName) {
+  activeView = viewName || "home";
+  document.querySelectorAll(".section-view").forEach((sec) => {
+    const allowed = (sec.getAttribute("data-views") || "").split(",");
+    sec.classList.toggle("is-hidden", !allowed.includes(activeView));
+  });
+
+  document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-view") === activeView);
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 async function loadLocale(lang) {
   const safeLang = SUPPORTED_LANGS.includes(lang) ? lang : "tr";
   currentLang = safeLang;
@@ -25,9 +41,7 @@ async function loadLocale(lang) {
 
   try {
     const res = await fetch(`./locales/${safeLang}.json`, { cache: "no-store" });
-    if (res.ok) {
-      I18N = await res.json();
-    }
+    if (res.ok) I18N = await res.json();
   } catch (_) {
     I18N = {};
   }
@@ -63,33 +77,32 @@ async function loadJsonSafe(url) {
 
 async function boot() {
   const select = document.getElementById("lang-select");
-  if (select) {
-    select.addEventListener("change", (e) => loadLocale(e.target.value));
-  }
+  if (select) select.addEventListener("change", (e) => loadLocale(e.target.value));
+
+  document.querySelectorAll("[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => setView(btn.getAttribute("data-view")));
+  });
 
   try {
     const res = await fetch("./data/site_data.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`site_data.json HTTP ${res.status}`);
     DATA = await res.json();
   } catch (err) {
-    DATA = {
-      channel: {},
-      hero: { title: `Fehler: ${err.message}` },
-      categories: [],
-      roadmaps: [],
-      playlists: [],
-    };
+    DATA = { channel: {}, hero: { title: `Fehler: ${err.message}` }, categories: [], roadmaps: [], playlists: [] };
   }
 
-  const [streamsData, cacheData] = await Promise.all([
+  const [streamsData, cacheData, buildInfo] = await Promise.all([
     loadJsonSafe("./data/streams.json"),
     loadJsonSafe("./data/translations_cache.json"),
+    loadJsonSafe("./data/build_info.json"),
   ]);
 
   STREAMS_DATA = streamsData || { streams: [] };
   TRANSLATIONS_CACHE = cacheData || {};
+  BUILD_INFO = buildInfo || null;
 
   await loadLocale(currentLang);
+  setView("home");
 }
 
 function renderAll() {
@@ -111,6 +124,16 @@ function renderAll() {
   document.getElementById("hero-thumb").src = hero.thumbnail || "";
   document.getElementById("hero-play").onclick = () => openPlayer(hero.embedUrl, heroTitle);
 
+  const buildEl = document.getElementById("build-info-text");
+  if (buildEl) {
+    if (BUILD_INFO) {
+      const shaPart = BUILD_INFO.sha ? ` (${BUILD_INFO.sha})` : "";
+      buildEl.textContent = `v${BUILD_INFO.version || "0.3"} · #${BUILD_INFO.buildNumber || "-"}${shaPart}`;
+    } else {
+      buildEl.textContent = "v0.3-dev";
+    }
+  }
+
   renderCategories();
   renderRoadmaps();
   renderSocials(ch.socials || []);
@@ -130,7 +153,7 @@ function renderCategories() {
     btn.onclick = () => {
       activeCategory = cat.id;
       renderPlaylists();
-      document.getElementById("playlists-section").scrollIntoView({ behavior: "smooth" });
+      setView("playlists");
     };
     catGrid.appendChild(btn);
   });
@@ -167,10 +190,8 @@ function renderSocials(list) {
 }
 
 function renderStreams() {
-  const section = document.getElementById("streams-section");
   const grid = document.getElementById("streams-grid");
-  if (!section || !grid) return;
-
+  if (!grid) return;
   const q = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
   const streams = (STREAMS_DATA?.streams || []).filter((s) => {
     if (!q) return true;
@@ -181,7 +202,7 @@ function renderStreams() {
 
   grid.innerHTML = "";
   if (!streams.length) {
-    grid.innerHTML = `<p style="color:var(--muted);margin:0">-</p>`;
+    grid.innerHTML = `<p style="color:var(--muted);margin:0">${t("noStreamsNotice", "Aktuell sind noch keine Streams erfasst.")}</p>`;
     return;
   }
 
