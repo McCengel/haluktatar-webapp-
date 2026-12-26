@@ -72,7 +72,13 @@ async function boot() {
     if (!res.ok) throw new Error(`site_data.json HTTP ${res.status}`);
     DATA = await res.json();
   } catch (err) {
-    DATA = { channel: {}, hero: { title: `Fehler: ${err.message}` }, categories: [], roadmaps: [], playlists: [] };
+    DATA = {
+      channel: {},
+      hero: { title: `Fehler: ${err.message}` },
+      categories: [],
+      roadmaps: [],
+      playlists: [],
+    };
   }
 
   const [streamsData, cacheData] = await Promise.all([
@@ -85,6 +91,7 @@ async function boot() {
 
   await loadLocale(currentLang);
 }
+
 function renderAll() {
   const ch = DATA.channel || {};
   document.getElementById("sb-name").textContent = ch.displayName || "Haluk Tatar";
@@ -210,3 +217,58 @@ function renderPlaylists() {
     });
     const textOk = !q || plTitle.includes(q) || plLoc.includes(q) || vidMatch;
     return catOk && textOk;
+  });
+
+  list.slice(0, 60).forEach((pl) => {
+    const div = document.createElement("div");
+    div.className = "card";
+    const first = pl.videos?.[0];
+    const title = getLocalizedTitle(pl.title || "");
+    div.innerHTML = `
+      <img src="${pl.thumbnail || ""}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">
+      <strong>${title}</strong>
+      <p style="color:var(--muted);margin:6px 0 10px">${pl.videoCount || 0} ${t("videos", "Video")}</p>
+      <button class="btn-primary" ${first ? "" : "disabled"}>${t("watch", "İzle")}</button>
+    `;
+    if (first) {
+      const vidTitle = getLocalizedTitle(first.title || title);
+      div.querySelector("button").onclick = () => openPlayer(first.embedUrl, vidTitle);
+    }
+    grid.appendChild(div);
+  });
+}
+
+function openPlayer(embedUrl, title) {
+  if (!embedUrl) return;
+  document.getElementById("modal-title").textContent = title || "Video";
+  document.getElementById("modal-frame").src = embedUrl;
+  document.getElementById("player-modal").classList.add("open");
+}
+
+function closePlayer() {
+  document.getElementById("player-modal").classList.remove("open");
+  document.getElementById("modal-frame").src = "";
+}
+
+document.getElementById("search-input")?.addEventListener("input", () => {
+  renderPlaylists();
+  renderStreams();
+});
+
+document.getElementById("theme-toggle")?.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+
+document.getElementById("random-btn")?.addEventListener("click", () => {
+  const vids = (DATA?.playlists || []).flatMap((p) => p.videos || []);
+  if (!vids.length) return;
+  const pick = vids[Math.floor(Math.random() * vids.length)];
+  openPlayer(pick.embedUrl, getLocalizedTitle(pick.title));
+});
+
+document.getElementById("modal-close")?.addEventListener("click", closePlayer);
+document.getElementById("player-modal")?.addEventListener("click", (e) => {
+  if (e.target.id === "player-modal") closePlayer();
+});
+
+boot();
