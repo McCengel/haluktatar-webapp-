@@ -67,19 +67,24 @@ async function boot() {
     select.addEventListener("change", (e) => loadLocale(e.target.value));
   }
 
-  const [siteData, streamsData, cacheData] = await Promise.all([
-    loadJsonSafe("./data/site_data.json"),
+  try {
+    const res = await fetch("./data/site_data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`site_data.json HTTP ${res.status}`);
+    DATA = await res.json();
+  } catch (err) {
+    DATA = { channel: {}, hero: { title: `Fehler: ${err.message}` }, categories: [], roadmaps: [], playlists: [] };
+  }
+
+  const [streamsData, cacheData] = await Promise.all([
     loadJsonSafe("./data/streams.json"),
     loadJsonSafe("./data/translations_cache.json"),
   ]);
 
-  DATA = siteData || { channel: {}, hero: {}, categories: [], roadmaps: [], playlists: [] };
   STREAMS_DATA = streamsData || { streams: [] };
   TRANSLATIONS_CACHE = cacheData || {};
 
   await loadLocale(currentLang);
 }
-
 function renderAll() {
   const ch = DATA.channel || {};
   document.getElementById("sb-name").textContent = ch.displayName || "Haluk Tatar";
