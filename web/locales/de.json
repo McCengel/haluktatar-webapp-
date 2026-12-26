@@ -15,6 +15,9 @@
   "videos": "Videos",
   "views": "Aufrufe",
   "categoriesTitle": "Kategorien & Playlists",
-  "roadmapsTitle": "Empfohlene Lernpfade",
-  "streamsTitle": "Streams"
+  "roadmapsTitle": "Lernpfade",
+  "streamsTitle": "Streams",
+  "noStreamsNotice": "Aktuell sind noch keine Streams erfasst oder geladen.",
+  "buildLabel": "Version / Build",
+  "wipNotice": "Hinweis: Diese App wird laufend weiterentwickelt. Fehlerzustände oder Neuerungen sind möglich."
 }
