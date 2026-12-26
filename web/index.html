@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Haluk Tatar – İçerik & Öğrenme Platformu</title>
+  <title data-i18n="appTitle">Haluk Tatar – İçerik & Öğrenme Platformu</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -13,19 +13,27 @@
         <h3 id="sb-name" style="margin:0 0 6px">Haluk Tatar</h3>
         <span class="pill" id="sb-tagline">Eğitimci, Yazar & Mühendis</span>
       </div>
-      <button class="nav-btn active" onclick="activeCategory='all';renderPlaylists()">Anasayfa</button>
-      <button class="nav-btn" onclick="document.getElementById('playlists-section').scrollIntoView({behavior:'smooth'})">Oynatma Listeleri</button>
-      <button class="nav-btn" onclick="document.getElementById('roadmaps-section').scrollIntoView({behavior:'smooth'})">Öğrenme Yol Haritaları</button>
-      <button class="nav-btn" id="random-btn">Rastgele Video</button>
-      <button class="nav-btn" onclick="document.getElementById('about-section').scrollIntoView({behavior:'smooth'})">Hakkımda & İletişim</button>
+      <button class="nav-btn active" data-i18n="navHome" onclick="activeCategory='all';renderPlaylists()">Anasayfa</button>
+      <button class="nav-btn" data-i18n="navPlaylists" onclick="document.getElementById('playlists-section').scrollIntoView({behavior:'smooth'})">Oynatma Listeleri</button>
+      <button class="nav-btn" data-i18n="navStreams" onclick="document.getElementById('streams-section').scrollIntoView({behavior:'smooth'})">Canlı Yayınlar (Streams)</button>
+      <button class="nav-btn" data-i18n="navRoadmaps" onclick="document.getElementById('roadmaps-section').scrollIntoView({behavior:'smooth'})">Öğrenme Yol Haritaları</button>
+      <button class="nav-btn" id="random-btn" data-i18n="navRandom">Rastgele Video</button>
+      <button class="nav-btn" data-i18n="navAbout" onclick="document.getElementById('about-section').scrollIntoView({behavior:'smooth'})">Hakkımda & İletişim</button>
     </aside>
 
     <main>
       <header class="topbar">
-        <strong>Haluk Tatar – İçerik & Öğrenme Platformu</strong>
-        <div style="display:flex;gap:8px;flex:1;justify-content:flex-end;max-width:560px">
+        <strong data-i18n="appTitle">Haluk Tatar – İçerik & Öğrenme Platformu</strong>
+        <div style="display:flex;gap:8px;flex:1;justify-content:flex-end;max-width:620px">
           <input id="search-input" class="search-input" placeholder="Videolarda veya oynatma listelerinde ara..." />
-          <button id="theme-toggle" class="nav-btn" style="width:auto">Tema</button>
+          <select id="lang-select" class="search-input" style="width:auto;padding:8px 10px" aria-label="Language">
+            <option value="tr">TR</option>
+            <option value="az">AZ</option>
+            <option value="de">DE</option>
+            <option value="en">EN</option>
+            <option value="ru">RU</option>
+          </select>
+          <button id="theme-toggle" class="nav-btn" style="width:auto" data-i18n="themeBtn">Tema</button>
         </div>
       </header>
 
@@ -36,7 +44,7 @@
               <span class="badge" id="hero-badge">Popüler</span>
               <h2 id="hero-title" style="margin:0 0 8px">Yükleniyor...</h2>
               <p id="hero-desc" style="color:var(--muted);margin:0 0 14px"></p>
-              <button class="btn-primary" id="hero-play">Hemen İzle</button>
+              <button class="btn-primary" id="hero-play" data-i18n="watchNow">Hemen İzle</button>
             </div>
             <img id="hero-thumb" class="hero-thumb" alt="" />
           </div>
@@ -46,28 +54,35 @@
             <div class="pill" id="about-tagline"></div>
             <p id="about-bio" style="color:var(--muted);font-size:14px"></p>
             <div class="stats-row">
-              <div class="stat-box"><strong id="stat-subs">-</strong><br><small>Abone</small></div>
-              <div class="stat-box"><strong id="stat-videos">-</strong><br><small>Video</small></div>
-              <div class="stat-box"><strong id="stat-views">-</strong><br><small>İzlenme</small></div>
+              <div class="stat-box"><strong id="stat-subs">-</strong><br><small data-i18n="subscribers">Abone</small></div>
+              <div class="stat-box"><strong id="stat-videos">-</strong><br><small data-i18n="videos">Video</small></div>
+              <div class="stat-box"><strong id="stat-views">-</strong><br><small data-i18n="views">İzlenme</small></div>
             </div>
             <div id="socials-list"></div>
           </div>
         </section>
 
         <section class="card">
-          <h3 style="margin:0 0 12px">Kategori & Oynatma Listeleri</h3>
+          <h3 style="margin:0 0 12px" data-i18n="categoriesTitle">Kategori & Oynatma Listeleri</h3>
           <div class="cat-grid" id="cat-grid"></div>
         </section>
 
         <section class="card" id="roadmaps-section">
-          <h3 style="margin:0 0 12px">Öne Çıkan Öğrenme Yolculukları</h3>
+          <h3 style="margin:0 0 12px" data-i18n="roadmapsTitle">Öne Çıkan Öğrenme Yolculukları</h3>
           <div class="roadmap-grid" id="roadmap-grid"></div>
+        </section>
+
+        <section class="card" id="streams-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0" data-i18n="streamsTitle">Yayınlar / Streams</h3>
+          </div>
+          <div class="pl-grid" id="streams-grid"></div>
         </section>
 
         <section class="card" id="playlists-section">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-            <h3 style="margin:0">Oynatma Listeleri</h3>
-            <button class="nav-btn" style="width:auto" onclick="activeCategory='all';renderPlaylists()">Tümü</button>
+            <h3 style="margin:0" data-i18n="navPlaylists">Oynatma Listeleri</h3>
+            <button class="nav-btn" style="width:auto" data-i18n="all" onclick="activeCategory='all';renderPlaylists()">Tümü</button>
           </div>
           <div class="pl-grid" id="pl-grid"></div>
         </section>
@@ -76,10 +91,10 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn" onclick="activeCategory='all';renderPlaylists()">Anasayfa</button>
-    <button class="nav-btn" onclick="document.getElementById('playlists-section').scrollIntoView({behavior:'smooth'})">Listeler</button>
-    <button class="nav-btn" onclick="document.getElementById('roadmaps-section').scrollIntoView({behavior:'smooth'})">Yol</button>
-    <button class="nav-btn" onclick="document.getElementById('about-section').scrollIntoView({behavior:'smooth'})">Hakkımda</button>
+    <button class="nav-btn" data-i18n="navHome" onclick="activeCategory='all';renderPlaylists()">Anasayfa</button>
+    <button class="nav-btn" data-i18n="navPlaylists" onclick="document.getElementById('playlists-section').scrollIntoView({behavior:'smooth'})">Listeler</button>
+    <button class="nav-btn" data-i18n="navStreams" onclick="document.getElementById('streams-section').scrollIntoView({behavior:'smooth'})">Streams</button>
+    <button class="nav-btn" data-i18n="navAbout" onclick="document.getElementById('about-section').scrollIntoView({behavior:'smooth'})">Hakkımda</button>
   </nav>
 
   <div class="modal" id="player-modal">
