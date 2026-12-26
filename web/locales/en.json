@@ -15,6 +15,9 @@
   "videos": "Videos",
   "views": "Views",
   "categoriesTitle": "Categories & Playlists",
-  "roadmapsTitle": "Featured Learning Journeys",
-  "streamsTitle": "Streams"
+  "roadmapsTitle": "Learning Roadmaps",
+  "streamsTitle": "Streams",
+  "noStreamsNotice": "No streams have been captured or loaded yet.",
+  "buildLabel": "Version / Build",
+  "wipNotice": "Note: This app is continuously being developed. Bugs or new features may occur."
 }
