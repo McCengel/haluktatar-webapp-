@@ -87,6 +87,13 @@ body {
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
   .bottom-nav {
     display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; bottom: 0; left: 0; right: 0;
+
+.section-view { scroll-margin-top: 84px; }
+.section-view.is-hidden { display: none; }
+.build-box {
+  margin-top: 12px; padding: 12px; border-radius: 12px;
+  background: var(--panel-2); border: 1px solid var(--border); font-size: 13px;
+}
     background: var(--panel); border-top: 1px solid var(--border); padding: 8px; z-index: 20;
   }
   .content { padding-bottom: 84px; }
