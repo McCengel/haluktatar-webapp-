@@ -19,5 +19,14 @@
   "streamsTitle": "Yayınlar / Streams",
   "noStreamsNotice": "Şu anda kayıtlı veya yüklenmiş canlı yayın bulunmuyor.",
   "buildLabel": "Sürüm / Build",
-  "wipNotice": "Not: Bu uygulama sürekli geliştirilmektedir. Hata durumları veya yenilikler mümkündür."
+  "wipNotice": "Not: Bu uygulama sürekli geliştirilmektedir. Hata durumları veya yenilikler mümkündür.",
+  "categoryLabels": {
+    "muhendislik": "Mühendislik & Teknik",
+    "kisisel-gelisim": "Kişisel Gelişim & Kariyer",
+    "tarih-felsefe": "Tarih & Felsefe",
+    "dil-ogrenimi": "Dil Öğrenimi",
+    "finans": "Girişimcilik & Finans",
+    "genel-kultur": "Genel Kültür & Sanat",
+    "unclassified": "Sınıflandırılmamış"
+  }
 }
