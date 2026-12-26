@@ -111,6 +111,16 @@
     <button class="nav-btn" data-target="about-section" data-i18n="navAbout">Über mich & Kontakt</button>
   </nav>
 
+  <div class="modal" id="playlist-modal">
+    <div class="modal-box" style="max-height:85vh;overflow:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong id="playlist-modal-title">Playlist</strong>
+        <button class="nav-btn" style="width:auto" id="playlist-modal-close">✕</button>
+      </div>
+      <div id="playlist-video-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
   <div class="modal" id="player-modal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
