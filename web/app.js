@@ -31,16 +31,44 @@ function safeThumb(url) {
   return url;
 }
 
+function scrollToElementWithOffset(el, extraOffset = 20) {
+  if (!el) return;
+  const topbar = document.querySelector(".topbar");
+  const topbarHeight = topbar ? topbar.getBoundingClientRect().height : 64;
+  const offset = topbarHeight + extraOffset;
+
+  const mainEl = document.querySelector("main");
+  const mainScrollable =
+    mainEl && mainEl.scrollHeight > mainEl.clientHeight + 4 && getComputedStyle(mainEl).overflowY !== "visible";
+
+  if (mainScrollable) {
+    const mainRect = mainEl.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const targetTop = mainEl.scrollTop + (elRect.top - mainRect.top) - offset;
+    mainEl.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  } else {
+    const targetTop = window.scrollY + el.getBoundingClientRect().top - offset;
+    window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  }
+}
+
 function navigateTo(target) {
-  document.querySelectorAll(".sidebar .nav-btn[data-target]").forEach((btn) => {
+  document.querySelectorAll(".sidebar .nav-btn[data-target], .bottom-nav .nav-btn[data-target]").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-target") === target);
   });
+
   if (!target || target === "top") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const mainEl = document.querySelector("main");
+    if (mainEl && mainEl.scrollHeight > mainEl.clientHeight + 4 && getComputedStyle(mainEl).overflowY !== "visible") {
+      mainEl.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     return;
   }
+
   const el = document.getElementById(target);
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  scrollToElementWithOffset(el, 22);
 }
 
 async function loadLocale(lang) {
