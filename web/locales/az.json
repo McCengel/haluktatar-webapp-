@@ -19,5 +19,14 @@
   "streamsTitle": "Yayımlar / Streams",
   "noStreamsNotice": "Hazırda heç bir yayım qeydə alınmayıb və ya yüklənməyib.",
   "buildLabel": "Versiya / Build",
-  "wipNotice": "Qeyd: Bu tətbiq davamlı inkişaf etdirilir. Xətalar və ya yeniliklər mümkündür."
+  "wipNotice": "Qeyd: Bu tətbiq davamlı inkişaf etdirilir. Xətalar və ya yeniliklər mümkündür.",
+  "categoryLabels": {
+    "muhendislik": "Mühəndislik və Texnika",
+    "kisisel-gelisim": "Şəxsi İnkişaf və Karyera",
+    "tarih-felsefe": "Tarix və Fəlsəfə",
+    "dil-ogrenimi": "Dil Öyrənmə",
+    "finans": "Sahibkarlıq və Maliyyə",
+    "genel-kultur": "Ümumi Mədəniyyət və İncəsənət",
+    "unclassified": "Təsnif edilməmiş"
+  }
 }
