@@ -15,6 +15,9 @@
   "videos": "Видео",
   "views": "Просмотры",
   "categoriesTitle": "Категории и плейлисты",
-  "roadmapsTitle": "Рекомендуемые маршруты",
-  "streamsTitle": "Стримы / Streams"
+  "roadmapsTitle": "Учебные маршруты",
+  "streamsTitle": "Стримы / Streams",
+  "noStreamsNotice": "Стримы пока не собраны или не загружены.",
+  "buildLabel": "Версия / Build",
+  "wipNotice": "Примечание: Приложение постоянно дорабатывается. Возможны ошибки или обновления."
 }
