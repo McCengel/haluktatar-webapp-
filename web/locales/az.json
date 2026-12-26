@@ -15,6 +15,9 @@
   "videos": "Video",
   "views": "Baxış",
   "categoriesTitle": "Kateqoriyalar və pleylistlər",
-  "roadmapsTitle": "Seçilmiş öyrənmə səyahətləri",
-  "streamsTitle": "Yayımlar / Streams"
+  "roadmapsTitle": "Öyrənmə yol xəritələri",
+  "streamsTitle": "Yayımlar / Streams",
+  "noStreamsNotice": "Hazırda heç bir yayım qeydə alınmayıb və ya yüklənməyib.",
+  "buildLabel": "Versiya / Build",
+  "wipNotice": "Qeyd: Bu tətbiq davamlı inkişaf etdirilir. Xətalar və ya yeniliklər mümkündür."
 }
