@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%233b82f6'/><text x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial'>HT</text></svg>" />
   <title data-i18n="appTitle">Haluk Tatar – İçerik & Öğrenme Platformu</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -13,12 +14,12 @@
         <h3 id="sb-name" style="margin:0 0 6px">Haluk Tatar</h3>
         <span class="pill" id="sb-tagline">Eğitimci, Yazar & Mühendis</span>
       </div>
-      <button class="nav-btn active" data-view="home" data-i18n="navHome">Startseite</button>
-      <button class="nav-btn" data-view="playlists" data-i18n="navPlaylists">Playlists</button>
-      <button class="nav-btn" data-view="streams" data-i18n="navStreams">Streams</button>
-      <button class="nav-btn" data-view="roadmaps" data-i18n="navRoadmaps">Lernpfade</button>
+      <button class="nav-btn active" data-target="top" data-i18n="navHome">Startseite</button>
+      <button class="nav-btn" data-target="playlists-section" data-i18n="navPlaylists">Playlists</button>
+      <button class="nav-btn" data-target="streams-section" data-i18n="navStreams">Streams</button>
+      <button class="nav-btn" data-target="roadmaps-section" data-i18n="navRoadmaps">Lernpfade</button>
       <button class="nav-btn" id="random-btn" data-i18n="navRandom">Zufallsvideo</button>
-      <button class="nav-btn" data-view="about" data-i18n="navAbout">Über & Kontakt</button>
+      <button class="nav-btn" data-target="about-section" data-i18n="navAbout">Über & Kontakt</button>
     </aside>
 
     <main>
@@ -38,8 +39,8 @@
       </header>
 
       <div class="content">
-        <section class="card section-view" id="home-section" data-views="home">
-          <div class="hero-card">
+        <section class="hero-grid section-view" id="home-section">
+          <div class="card hero-card">
             <div>
               <span class="badge" id="hero-badge">Popüler</span>
               <h2 id="hero-title" style="margin:0 0 8px">Yükleniyor...</h2>
@@ -48,13 +49,30 @@
             </div>
             <img id="hero-thumb" class="hero-thumb" alt="" />
           </div>
-          <div style="margin-top:18px">
-            <h3 style="margin:0 0 12px" data-i18n="categoriesTitle">Kategori & Oynatma Listeleri</h3>
-            <div class="cat-grid" id="cat-grid"></div>
+
+          <div class="card section-view" id="about-section">
+            <h3 id="about-name" style="margin:0 0 4px">Haluk Tatar</h3>
+            <div class="pill" id="about-tagline"></div>
+            <p id="about-bio" style="color:var(--muted);font-size:14px"></p>
+            <div class="stats-row">
+              <div class="stat-box"><strong id="stat-subs">-</strong><br><small data-i18n="subscribers">Abone</small></div>
+              <div class="stat-box"><strong id="stat-videos">-</strong><br><small data-i18n="videos">Video</small></div>
+              <div class="stat-box"><strong id="stat-views">-</strong><br><small data-i18n="views">İzlenme</small></div>
+            </div>
+            <div id="socials-list"></div>
+            <div class="build-box">
+              <div><strong data-i18n="buildLabel">Version / Build</strong>: <span id="build-info-text">-</span></div>
+              <p id="wip-notice-text" data-i18n="wipNotice" style="color:var(--muted);margin:8px 0 0"></p>
+            </div>
           </div>
         </section>
 
-        <section class="card section-view" id="playlists-section" data-views="playlists">
+        <section class="card section-view" id="categories-section">
+          <h3 style="margin:0 0 12px" data-i18n="categoriesTitle">Kategori & Oynatma Listeleri</h3>
+          <div class="cat-grid" id="cat-grid"></div>
+        </section>
+
+        <section class="card section-view" id="playlists-section">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
             <h3 style="margin:0" data-i18n="navPlaylists">Playlists</h3>
             <button class="nav-btn" style="width:auto" data-i18n="all" onclick="activeCategory='all';renderPlaylists()">Alle</button>
@@ -62,42 +80,26 @@
           <div class="pl-grid" id="pl-grid"></div>
         </section>
 
-        <section class="card section-view" id="streams-section" data-views="streams">
+        <section class="card section-view" id="streams-section">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
             <h3 style="margin:0" data-i18n="streamsTitle">Streams</h3>
           </div>
           <div class="pl-grid" id="streams-grid"></div>
         </section>
 
-        <section class="card section-view" id="roadmaps-section" data-views="roadmaps">
+        <section class="card section-view" id="roadmaps-section">
           <h3 style="margin:0 0 12px" data-i18n="roadmapsTitle">Lernpfade</h3>
           <div class="roadmap-grid" id="roadmap-grid"></div>
-        </section>
-
-        <section class="card section-view" id="about-section" data-views="about">
-          <h3 id="about-name" style="margin:0 0 4px">Haluk Tatar</h3>
-          <div class="pill" id="about-tagline"></div>
-          <p id="about-bio" style="color:var(--muted);font-size:14px"></p>
-          <div class="stats-row">
-            <div class="stat-box"><strong id="stat-subs">-</strong><br><small data-i18n="subscribers">Abone</small></div>
-            <div class="stat-box"><strong id="stat-videos">-</strong><br><small data-i18n="videos">Video</small></div>
-            <div class="stat-box"><strong id="stat-views">-</strong><br><small data-i18n="views">İzlenme</small></div>
-          </div>
-          <div id="socials-list"></div>
-          <div class="build-box">
-            <div><strong data-i18n="buildLabel">Version / Build</strong>: <span id="build-info-text">-</span></div>
-            <p id="wip-notice-text" data-i18n="wipNotice" style="color:var(--muted);margin:8px 0 0"></p>
-          </div>
         </section>
       </div>
     </main>
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn" data-view="home" data-i18n="navHome">Startseite</button>
-    <button class="nav-btn" data-view="playlists" data-i18n="navPlaylists">Playlists</button>
-    <button class="nav-btn" data-view="streams" data-i18n="navStreams">Streams</button>
-    <button class="nav-btn" data-view="about" data-i18n="navAbout">Über & Kontakt</button>
+    <button class="nav-btn" data-target="top" data-i18n="navHome">Startseite</button>
+    <button class="nav-btn" data-target="playlists-section" data-i18n="navPlaylists">Playlists</button>
+    <button class="nav-btn" data-target="streams-section" data-i18n="navStreams">Streams</button>
+    <button class="nav-btn" data-target="about-section" data-i18n="navAbout">Über & Kontakt</button>
   </nav>
 
   <div class="modal" id="player-modal">
