@@ -19,5 +19,14 @@
   "streamsTitle": "Streams",
   "noStreamsNotice": "Aktuell sind noch keine Streams erfasst oder geladen.",
   "buildLabel": "Version / Build",
-  "wipNotice": "Hinweis: Diese App wird laufend weiterentwickelt. Fehlerzustände oder Neuerungen sind möglich."
+  "wipNotice": "Hinweis: Diese App wird laufend weiterentwickelt. Fehlerzustände oder Neuerungen sind möglich.",
+  "categoryLabels": {
+    "muhendislik": "Ingenieurwesen & Technik",
+    "kisisel-gelisim": "Persönliche Entwicklung & Karriere",
+    "tarih-felsefe": "Geschichte & Philosophie",
+    "dil-ogrenimi": "Sprachen lernen",
+    "finans": "Unternehmertum & Finanzen",
+    "genel-kultur": "Allgemeinbildung & Kultur",
+    "unclassified": "Nicht zugeordnet"
+  }
 }
