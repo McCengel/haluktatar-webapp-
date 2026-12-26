@@ -1,0 +1,29 @@
+name: Apply Manual Overrides
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-overrides:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Apply overrides_inbox.yml to categories.yml
+        run: python scripts/apply_overrides.py
+      - name: Commit updated categories.yml
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/categories.yml
+          if git diff --staged --quiet; then
+            echo "Keine neuen Overrides zum Übernehmen."
+          else
+            git commit -m "chore: apply manual playlist overrides"
+            git push
+          fi
