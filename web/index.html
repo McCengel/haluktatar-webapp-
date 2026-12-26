@@ -19,7 +19,7 @@
       <button class="nav-btn" data-target="streams-section" data-i18n="navStreams">Streams</button>
       <button class="nav-btn" data-target="roadmaps-section" data-i18n="navRoadmaps">Lernpfade</button>
       <button class="nav-btn" id="random-btn" data-i18n="navRandom">Zufallsvideo</button>
-      <button class="nav-btn" data-target="about-section" data-i18n="navAbout">Über & Kontakt</button>
+      <button class="nav-btn" data-target="about-section" data-i18n="navAbout">Über mich & Kontakt</button>
     </aside>
 
     <main>
@@ -50,20 +50,16 @@
             <img id="hero-thumb" class="hero-thumb" alt="" />
           </div>
 
-          <div class="card section-view" id="about-section">
-            <h3 id="about-name" style="margin:0 0 4px">Haluk Tatar</h3>
-            <div class="pill" id="about-tagline"></div>
-            <p id="about-bio" style="color:var(--muted);font-size:14px"></p>
+          <div class="card channel-summary-card">
+            <h3 id="summary-name" style="margin:0 0 6px">Haluk Tatar</h3>
+            <div class="pill" id="summary-tagline"></div>
+            <p id="summary-bio" style="color:var(--muted);font-size:14px;margin:10px 0 14px"></p>
             <div class="stats-row">
               <div class="stat-box"><strong id="stat-subs">-</strong><br><small data-i18n="subscribers">Abone</small></div>
               <div class="stat-box"><strong id="stat-videos">-</strong><br><small data-i18n="videos">Video</small></div>
               <div class="stat-box"><strong id="stat-views">-</strong><br><small data-i18n="views">İzlenme</small></div>
             </div>
-            <div id="socials-list"></div>
-            <div class="build-box">
-              <div><strong data-i18n="buildLabel">Version / Build</strong>: <span id="build-info-text">-</span></div>
-              <p id="wip-notice-text" data-i18n="wipNotice" style="color:var(--muted);margin:8px 0 0"></p>
-            </div>
+            <div id="youtube-highlight" style="margin-top:12px"></div>
           </div>
         </section>
 
@@ -91,6 +87,15 @@
           <h3 style="margin:0 0 12px" data-i18n="roadmapsTitle">Lernpfade</h3>
           <div class="roadmap-grid" id="roadmap-grid"></div>
         </section>
+
+        <section class="card section-view" id="about-section">
+          <h3 style="margin:0 0 10px" data-i18n="navAbout">Über mich & Kontakt</h3>
+          <div id="socials-list"></div>
+          <div class="build-box">
+            <div><strong data-i18n="buildLabel">Version / Build</strong>: <span id="build-info-text">-</span></div>
+            <p id="wip-notice-text" data-i18n="wipNotice" style="color:var(--muted);margin:8px 0 0"></p>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -99,7 +104,7 @@
     <button class="nav-btn" data-target="top" data-i18n="navHome">Startseite</button>
     <button class="nav-btn" data-target="playlists-section" data-i18n="navPlaylists">Playlists</button>
     <button class="nav-btn" data-target="streams-section" data-i18n="navStreams">Streams</button>
-    <button class="nav-btn" data-target="about-section" data-i18n="navAbout">Über & Kontakt</button>
+    <button class="nav-btn" data-target="about-section" data-i18n="navAbout">Über mich & Kontakt</button>
   </nav>
 
   <div class="modal" id="player-modal">
