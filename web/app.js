@@ -118,9 +118,9 @@ function renderAll() {
   const ch = DATA.channel || {};
   document.getElementById("sb-name").textContent = ch.displayName || "Haluk Tatar";
   document.getElementById("sb-tagline").textContent = ch.tagline || "";
-  document.getElementById("about-name").textContent = ch.displayName || "Haluk Tatar";
-  document.getElementById("about-tagline").textContent = ch.tagline || "";
-  document.getElementById("about-bio").textContent = ch.bio || "";
+  document.getElementById("summary-name").textContent = ch.displayName || "Haluk Tatar";
+  document.getElementById("summary-tagline").textContent = ch.tagline || "";
+  document.getElementById("summary-bio").textContent = ch.bio || "";
   document.getElementById("stat-subs").textContent = ch.stats?.subscribers || "-";
   document.getElementById("stat-videos").textContent = ch.stats?.videos || "-";
   document.getElementById("stat-views").textContent = ch.stats?.views || "-";
@@ -191,18 +191,31 @@ function renderRoadmaps() {
   });
 }
 
+function createSocialLink(s) {
+  const a = document.createElement("a");
+  a.className = "social-link";
+  a.href = s.url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.style.background = s.color || "#334155";
+  a.innerHTML = `<span>${s.label}<br><small style="opacity:.85">${s.handle || ""}</small></span><span>›</span>`;
+  return a;
+}
+
 function renderSocials(list) {
+  const ytBox = document.getElementById("youtube-highlight");
   const socials = document.getElementById("socials-list");
-  socials.innerHTML = "";
-  list.forEach((s) => {
-    const a = document.createElement("a");
-    a.className = "social-link";
-    a.href = s.url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.style.background = s.color || "#334155";
-    a.innerHTML = `<span>${s.label}<br><small style="opacity:.85">${s.handle || ""}</small></span><span>›</span>`;
-    socials.appendChild(a);
+  if (ytBox) ytBox.innerHTML = "";
+  if (socials) socials.innerHTML = "";
+
+  const yt = list.find((s) => s.id === "youtube");
+  if (yt && ytBox) {
+    ytBox.appendChild(createSocialLink(yt));
+  }
+
+  const rest = list.filter((s) => s.id !== "youtube");
+  rest.forEach((s) => {
+    if (socials) socials.appendChild(createSocialLink(s));
   });
 }
 
