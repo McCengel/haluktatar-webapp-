@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "lastUpdated": "2026-12-26T09:30:00Z",
+    "schemaVersion": "1.0"
+  },
+  "channel": {
+    "displayName": "Haluk Tatar",
+    "tagline": "Eğitimci, Yazar & Mühendis",
+    "bio": "Bilgi paylaştıkça çoğalır...",
+    "stats": {
+      "subscribers": "1.5M+",
+      "videos": 4000,
+      "views": "350M+"
+    },
+    "contactEmail": "iletisim@haluktatar.com",
+    "questionFormUrl": "https://haluktatar.app/soru-sor",
+    "socials": []
+  },
+  "hero": {
+    "videoId": "abc123XYZ",
+    "title": "Mühendislikte Başarı ve Kariyer Yolculuğu - Bölüm 1",
+    "description": "Kurzbeschreibung aus der API oder Override...",
+    "duration": "24:15",
+    "publishedLabel": "2 gün önce",
+    "badge": "Popüler",
+    "thumbnail": "https://i.ytimg.com/vi/abc123XYZ/maxresdefault.jpg"
+  },
+  "categories": [
+    {
+      "id": "muhendislik",
+      "label": "Mühendislik & Teknik",
+      "icon": "cog",
+      "color": "#0F9D8A",
+      "playlistCount": 12,
+      "videoCount": 240
+    }
+  ],
+  "roadmaps": [
+    {
+      "id": "muhendislik-kariyeri",
+      "title": "Sıfırdan Mühendislik Kariyeri",
+      "badge": "Popüler",
+      "videoCount": 45,
+      "playlistIds": ["PL_ID_1", "PL_ID_2"]
+    }
+  ],
+  "playlists": [
+    {
+      "id": "PL_ID_1",
+      "title": "Sıfırdan Mühendislik",
+      "categoryId": "muhendislik",
+      "videoCount": 20,
+      "status": "active",
+      "videos": [
+        {
+          "videoId": "h61uQf9G2N0",
+          "title": "Fallback oder API-Titel",
+          "position": 1,
+          "duration": "12:08",
+          "status": "active"
+        }
+      ]
+    }
+  ]
+}
