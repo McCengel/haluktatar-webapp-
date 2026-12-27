@@ -26,9 +26,12 @@
     <main>
       <header class="topbar">
         <strong data-i18n="appTitle">Haluk Tatar – İçerik & Öğrenme Platformu</strong>
-        <div style="display:flex;gap:8px;flex:1;justify-content:flex-end;max-width:620px">
-          <input id="search-input" class="search-input" placeholder="Videolarda veya oynatma listelerinde ara..." />
-          <select id="lang-select" class="search-input" style="width:auto;padding:8px 10px" aria-label="Language">
+        <div style="display:flex;gap:8px;flex:1;justify-content:flex-end;max-width:660px;align-items:center">
+          <form id="search-form" class="search-form">
+            <input id="search-input" class="search-input" type="search" placeholder="Videolarda veya oynatma listelerinde ara..." />
+            <button type="submit" class="btn-primary" id="search-submit">🔍</button>
+          </form>
+          <select id="lang-select" class="search-input" style="width:auto;flex:0 0 auto;padding:8px 10px" aria-label="Language">
             <option value="tr">TR</option>
             <option value="az">AZ</option>
             <option value="de">DE</option>
@@ -40,6 +43,14 @@
       </header>
 
       <div class="content">
+        <section class="card section-view is-hidden" id="search-results-section">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+            <h3 style="margin:0" id="search-results-title">Suchergebnisse</h3>
+            <button type="button" class="nav-btn" style="width:auto" id="search-clear-btn">✕</button>
+          </div>
+          <div class="search-results-grid" id="search-results-grid"></div>
+        </section>
+
         <section class="hero-grid section-view" id="home-section">
           <div class="card hero-card">
             <div>
@@ -49,6 +60,12 @@
               <button class="btn-primary" id="hero-play" data-i18n="watchNow">Hemen İzle</button>
             </div>
             <img id="hero-thumb" class="hero-thumb" alt="" />
+          </div>
+
+          <div class="card mobile-feedback-card" id="mobile-feedback-card">
+            <a class="social-link" href="https://docs.google.com/forms/d/e/1FAIpQLSc0cdvZdpG0KMBGPwPXNY2dJym8XmsYrNDUDSPJkHCoZe7c6g/viewform?usp=publish-editor" target="_blank" rel="noopener" style="background:#3b82f6;margin-bottom:0">
+              <span>Feedback<br><small style="opacity:.85">Google Forms</small></span><span>›</span>
+            </a>
           </div>
 
           <div class="card channel-summary-card">
