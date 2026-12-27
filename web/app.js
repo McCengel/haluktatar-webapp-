@@ -173,9 +173,9 @@ function renderAll() {
   if (buildEl) {
     if (BUILD_INFO) {
       const shaPart = BUILD_INFO.sha ? ` (${BUILD_INFO.sha})` : "";
-      buildEl.textContent = `v${BUILD_INFO.version || "0.4"} · #${BUILD_INFO.buildNumber || "-"}${shaPart}`;
+      buildEl.textContent = `v${BUILD_INFO.version || "0.4.1"} · #${BUILD_INFO.buildNumber || "-"}${shaPart}`;
     } else {
-      buildEl.textContent = "v0.4-dev";
+      buildEl.textContent = "v0.4.1-dev";
     }
   }
 
@@ -184,6 +184,7 @@ function renderAll() {
   renderSocials(ch.socials || []);
   renderStreams();
   renderPlaylists();
+  renderSearchResults(false);
 }
 
 function renderCategories() {
@@ -362,6 +363,88 @@ function renderPlaylists() {
   });
 }
 
+function renderSearchResults(shouldScroll = false) {
+  const section = document.getElementById("search-results-section");
+  const grid = document.getElementById("search-results-grid");
+  const titleEl = document.getElementById("search-results-title");
+  if (!section || !grid || !titleEl || !DATA) return;
+
+  const rawQ = (document.getElementById("search-input")?.value || "").trim();
+  const q = rawQ.toLowerCase();
+  if (!q) {
+    section.classList.add("is-hidden");
+    grid.innerHTML = "";
+    return;
+  }
+
+  const hits = [];
+
+  (DATA.playlists || []).forEach((pl) => {
+    const plTitle = getLocalizedTitle(pl.title || "");
+    if ((pl.title || "").toLowerCase().includes(q) || plTitle.toLowerCase().includes(q)) {
+      hits.push({
+        type: "Playlist",
+        title: plTitle,
+        meta: `${pl.videoCount || 0} ${t("videos", "Video")}`,
+        thumb: safeThumb(pl.thumbnail),
+        onOpen: () => openPlaylistModal(pl),
+      });
+    }
+    (pl.videos || []).forEach((v) => {
+      const vidTitle = getLocalizedTitle(v.title || "");
+      if ((v.title || "").toLowerCase().includes(q) || vidTitle.toLowerCase().includes(q)) {
+        hits.push({
+          type: "Video",
+          title: vidTitle,
+          meta: plTitle,
+          thumb: safeThumb(v.thumbnail || pl.thumbnail),
+          onOpen: () => openPlayer(v.embedUrl, vidTitle),
+        });
+      }
+    });
+  });
+
+  (STREAMS_DATA?.streams || []).forEach((s) => {
+    const stTitle = getLocalizedTitle(s.title || "Stream");
+    if ((s.title || "").toLowerCase().includes(q) || stTitle.toLowerCase().includes(q)) {
+      const embedUrl = s.embedUrl || (s.videoId ? `https://www.youtube-nocookie.com/embed/${s.videoId}` : "");
+      hits.push({
+        type: "Stream",
+        title: stTitle,
+        meta: s.eventType || "stream",
+        thumb: safeThumb(s.thumbnail),
+        onOpen: () => openPlayer(embedUrl, stTitle),
+      });
+    }
+  });
+
+  section.classList.remove("is-hidden");
+  titleEl.textContent = `"${rawQ}" (${hits.length})`;
+  grid.innerHTML = "";
+
+  if (!hits.length) {
+    grid.innerHTML = `<p style="color:var(--muted);margin:0">-</p>`;
+  } else {
+    hits.slice(0, 24).forEach((h) => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        ${h.thumb ? `<img src="${h.thumb}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ""}
+        <span class="badge">${h.type}</span>
+        <div><strong>${h.title}</strong></div>
+        <p style="color:var(--muted);margin:6px 0 10px;font-size:13px">${h.meta}</p>
+        <button class="btn-primary">${t("watch", "İzle")}</button>
+      `;
+      div.querySelector("button").onclick = h.onOpen;
+      grid.appendChild(div);
+    });
+  }
+
+  if (shouldScroll) {
+    scrollToElementWithOffset(section, 22);
+  }
+}
+
 function openPlayer(embedUrl, title) {
   if (!embedUrl) return;
   document.getElementById("modal-title").textContent = title || "Video";
@@ -374,9 +457,25 @@ function closePlayer() {
   document.getElementById("modal-frame").src = "";
 }
 
+document.getElementById("search-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  renderPlaylists();
+  renderStreams();
+  renderSearchResults(true);
+});
+
 document.getElementById("search-input")?.addEventListener("input", () => {
   renderPlaylists();
   renderStreams();
+  renderSearchResults(false);
+});
+
+document.getElementById("search-clear-btn")?.addEventListener("click", () => {
+  const input = document.getElementById("search-input");
+  if (input) input.value = "";
+  renderPlaylists();
+  renderStreams();
+  renderSearchResults(false);
 });
 
 document.getElementById("theme-toggle")?.addEventListener("click", () => {
