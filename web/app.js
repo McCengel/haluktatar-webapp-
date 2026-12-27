@@ -31,6 +31,18 @@ function safeThumb(url) {
   return url;
 }
 
+function extractYouTubeId(embedUrl, explicitId = "") {
+  if (explicitId) return explicitId;
+  if (!embedUrl) return "";
+  const match = embedUrl.match(/\/embed\/([A-Za-z0-9_-]{6,})/);
+  return match ? match[1] : "";
+}
+
+function buildYouTubeWatchUrl(embedUrl, explicitId = "") {
+  const vid = extractYouTubeId(embedUrl, explicitId);
+  return vid ? `https://www.youtube.com/watch?v=${vid}` : "";
+}
+
 function scrollToElementWithOffset(el, extraOffset = 20) {
   if (!el) return;
   const topbar = document.querySelector(".topbar");
@@ -167,7 +179,7 @@ function renderAll() {
     heroThumb.removeAttribute("src");
     heroThumb.style.display = "none";
   }
-  document.getElementById("hero-play").onclick = () => openPlayer(hero.embedUrl, heroTitle);
+  document.getElementById("hero-play").onclick = () => openPlayer(hero.embedUrl, heroTitle, hero.videoId || "");
 
   const buildEl = document.getElementById("build-info-text");
   if (buildEl) {
@@ -277,7 +289,7 @@ function renderStreams() {
       <div><strong>${title}</strong></div>
       <button class="btn-primary" style="margin-top:10px">${t("watch", "İzle")}</button>
     `;
-    div.querySelector("button").onclick = () => openPlayer(embedUrl, title);
+    div.querySelector("button").onclick = () => openPlayer(embedUrl, title, s.videoId || "");
     grid.appendChild(div);
   });
 }
@@ -305,7 +317,7 @@ function openPlaylistModal(pl) {
       row.innerHTML = `<span><strong>${idx + 1}.</strong> ${vidTitle}</span><span style="opacity:.7">▶</span>`;
       row.onclick = () => {
         closePlaylistModal();
-        openPlayer(v.embedUrl, vidTitle);
+        openPlayer(v.embedUrl, vidTitle, v.videoId || "");
       };
       listEl.appendChild(row);
     });
@@ -354,7 +366,7 @@ function renderPlaylists() {
     `;
     if (first) {
       const vidTitle = getLocalizedTitle(first.title || title);
-      div.querySelector('[data-action="first"]').onclick = () => openPlayer(first.embedUrl, vidTitle);
+      div.querySelector('[data-action="first"]').onclick = () => openPlayer(first.embedUrl, vidTitle, first.videoId || "");
     }
     if (hasVideos) {
       div.querySelector('[data-action="list"]').onclick = () => openPlaylistModal(pl);
@@ -398,7 +410,7 @@ function renderSearchResults(shouldScroll = false) {
           title: vidTitle,
           meta: plTitle,
           thumb: safeThumb(v.thumbnail || pl.thumbnail),
-          onOpen: () => openPlayer(v.embedUrl, vidTitle),
+          onOpen: () => openPlayer(v.embedUrl, vidTitle, v.videoId || ""),
         });
       }
     });
@@ -413,7 +425,7 @@ function renderSearchResults(shouldScroll = false) {
         title: stTitle,
         meta: s.eventType || "stream",
         thumb: safeThumb(s.thumbnail),
-        onOpen: () => openPlayer(embedUrl, stTitle),
+        onOpen: () => openPlayer(embedUrl, stTitle, s.videoId || ""),
       });
     }
   });
@@ -445,16 +457,36 @@ function renderSearchResults(shouldScroll = false) {
   }
 }
 
-function openPlayer(embedUrl, title) {
-  if (!embedUrl) return;
+function openPlayer(embedUrl, title, videoId = "") {
+  if (!embedUrl && !videoId) return;
+  const resolvedEmbed = embedUrl || `https://www.youtube-nocookie.com/embed/${videoId}`;
+  const watchUrl = buildYouTubeWatchUrl(resolvedEmbed, videoId);
+
   document.getElementById("modal-title").textContent = title || "Video";
-  document.getElementById("modal-frame").src = embedUrl;
+  document.getElementById("modal-frame").src = resolvedEmbed;
+
+  const watchLink = document.getElementById("modal-watch-yt");
+  if (watchLink) {
+    if (watchUrl) {
+      watchLink.href = watchUrl;
+      watchLink.style.display = "inline-flex";
+    } else {
+      watchLink.removeAttribute("href");
+      watchLink.style.display = "none";
+    }
+  }
+
   document.getElementById("player-modal").classList.add("open");
 }
 
 function closePlayer() {
   document.getElementById("player-modal").classList.remove("open");
   document.getElementById("modal-frame").src = "";
+  const watchLink = document.getElementById("modal-watch-yt");
+  if (watchLink) {
+    watchLink.removeAttribute("href");
+    watchLink.style.display = "none";
+  }
 }
 
 document.getElementById("search-form")?.addEventListener("submit", (e) => {
@@ -486,7 +518,7 @@ document.getElementById("random-btn")?.addEventListener("click", () => {
   const vids = (DATA?.playlists || []).flatMap((p) => p.videos || []);
   if (!vids.length) return;
   const pick = vids[Math.floor(Math.random() * vids.length)];
-  openPlayer(pick.embedUrl, getLocalizedTitle(pick.title));
+  openPlayer(pick.embedUrl, getLocalizedTitle(pick.title), pick.videoId || "");
 });
 
 document.getElementById("playlist-modal-close")?.addEventListener("click", closePlaylistModal);
