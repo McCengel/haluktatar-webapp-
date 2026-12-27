@@ -38,7 +38,7 @@ jobs:
           python -c "import json; d=json.load(open('data/site_data.json', encoding='utf-8')); assert d.get('playlists') and d.get('categories')"
       - name: Generate build_info.json
         run: |
-          python -c "import json, os, datetime; p='data/build_info.json'; open(p,'w',encoding='utf-8').write(json.dumps({'version':'0.4','buildNumber':os.environ.get('GITHUB_RUN_NUMBER','local'),'sha':os.environ.get('GITHUB_SHA','')[:7],'builtAt':datetime.datetime.now(datetime.timezone.utc).isoformat()},indent=2))"
+          python -c "import json, os, datetime; p='data/build_info.json'; open(p,'w',encoding='utf-8').write(json.dumps({'version':'0.4.1','buildNumber':os.environ.get('GITHUB_RUN_NUMBER','local'),'sha':os.environ.get('GITHUB_SHA','')[:7],'builtAt':datetime.datetime.now(datetime.timezone.utc).isoformat()},indent=2))"
       - name: Stage site artifact
         run: |
           mkdir -p _site/data _site/locales
