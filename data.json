@@ -1,22 +1,30 @@
 {
-  "updatedAt": "2026-12-27T11:02:32.880570+00:00",
+  "updatedAt": "2026-12-28T12:56:05.977346+00:00",
   "channel": {
     "id": "UCrVR30q-Seo82gBhmAe_1uQ",
     "handle": "@haluktatar",
     "title": "Haluk TATAR",
     "description": "Merhaba ben Haluk TATAR bu kanalda kişisel gelişim, genel kültür, yabancı dil eğitimi, web tasarımı, program eğitimleri gibi eğitimler paylaşıyorum. Bu eğitimlerin içerikleri İngilizce, Rusça, Almanca, Arapça, İspanyolca, Photoshop, After Effects, Premiere Pro, AutoCad, Word, Excel, PowerPoint ve 5000 üzeri videodan oluşmaktadır.\n\n \n \n",
     "subscriberCount": "2000000",
-    "videoCount": "5506",
-    "viewCount": "303334172"
+    "videoCount": "5508",
+    "viewCount": "303361717"
   },
   "playlists": [
     {
       "id": "PLCWCPSHa-fa0",
       "title": "HTPLUS ÖZEL YAYINLARI",
       "description": "HTPLUS ÖZEL YAYINLARININ OLDUĞU OYNATMA LİSTESİ",
-      "thumbnail": "https://i.ytimg.com/vi/pu6lDJQtCp4/hqdefault.jpg",
-      "itemCount": 28,
+      "thumbnail": "https://i.ytimg.com/vi/0qRN-TWsmx8/hqdefault.jpg",
+      "itemCount": 29,
       "videos": [
+        {
+          "id": "0qRN-TWsmx8",
+          "title": "YTT 27 - SİYASAL İSLAMIN KÖKLERİ",
+          "publishedAt": "2026-12-27T16:44:50Z",
+          "thumbnail": "https://i.ytimg.com/vi/0qRN-TWsmx8/hqdefault.jpg",
+          "url": "https://www.youtube.com/watch?v=0qRN-TWsmx8",
+          "embedUrl": "https://www.youtube-nocookie.com/embed/0qRN-TWsmx8"
+        },
         {
           "id": "pu6lDJQtCp4",
           "title": "SEDAT PEKER NE ANLATTI? - BÖLÜM 1",
@@ -91,7 +99,7 @@
         },
         {
           "id": "QNX5zeJ3DLI",
-          "title": "TÜRKİYE'Yİ YÖNETEN AİLELER - BÖLÜM 1",
+          "title": "YTT 26 - TÜRKİYE'Yİ YÖNETEN AİLELER",
           "publishedAt": "2026-10-02T16:48:15Z",
           "thumbnail": "https://i.ytimg.com/vi/QNX5zeJ3DLI/hqdefault.jpg",
           "url": "https://www.youtube.com/watch?v=QNX5zeJ3DLI",
@@ -4093,7 +4101,7 @@
         },
         {
           "id": "QNX5zeJ3DLI",
-          "title": "TÜRKİYE'Yİ YÖNETEN AİLELER - BÖLÜM 1",
+          "title": "YTT 26 - TÜRKİYE'Yİ YÖNETEN AİLELER",
           "publishedAt": "2026-10-02T16:48:15Z",
           "thumbnail": "https://i.ytimg.com/vi/QNX5zeJ3DLI/hqdefault.jpg",
           "url": "https://www.youtube.com/watch?v=QNX5zeJ3DLI",
@@ -4403,7 +4411,7 @@
       "title": "Yakın Türkiye Tarihi Serisi",
       "description": "50 videoluk uzun bir yolculuk olacak",
       "thumbnail": "https://i.ytimg.com/vi/FjqIqfsX27Y/hqdefault.jpg",
-      "itemCount": 28,
+      "itemCount": 29,
       "videos": [
         {
           "id": "FjqIqfsX27Y",
@@ -4615,7 +4623,7 @@
         },
         {
           "id": "QNX5zeJ3DLI",
-          "title": "TÜRKİYE'Yİ YÖNETEN AİLELER - BÖLÜM 1",
+          "title": "YTT 26 - TÜRKİYE'Yİ YÖNETEN AİLELER",
           "publishedAt": "2026-10-02T16:48:15Z",
           "thumbnail": "https://i.ytimg.com/vi/QNX5zeJ3DLI/hqdefault.jpg",
           "url": "https://www.youtube.com/watch?v=QNX5zeJ3DLI",
@@ -4628,6 +4636,14 @@
           "thumbnail": "https://i.ytimg.com/vi/SZaztqzcZOI/hqdefault.jpg",
           "url": "https://www.youtube.com/watch?v=SZaztqzcZOI",
           "embedUrl": "https://www.youtube-nocookie.com/embed/SZaztqzcZOI"
+        },
+        {
+          "id": "0qRN-TWsmx8",
+          "title": "YTT 27 - SİYASAL İSLAMIN KÖKLERİ",
+          "publishedAt": "2026-12-27T16:44:50Z",
+          "thumbnail": "https://i.ytimg.com/vi/0qRN-TWsmx8/hqdefault.jpg",
+          "url": "https://www.youtube.com/watch?v=0qRN-TWsmx8",
+          "embedUrl": "https://www.youtube-nocookie.com/embed/0qRN-TWsmx8"
         }
       ]
     },
